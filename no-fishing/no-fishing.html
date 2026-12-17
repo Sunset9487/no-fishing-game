@@ -37,6 +37,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #wdbar .meter{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 3px}
 #wdbar .meter i{display:block;height:100%;width:0;border-radius:4px}
 #wdbar .sub{font-size:12px;opacity:.72}
+#alert{top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(230px,38vw);text-align:center}
+#alert.t{left:12px;transform:none;top:calc(env(safe-area-inset-top,0px) + 106px);width:170px}
+#alert .at{font-weight:800;font-size:14px}
+#alert .am{display:flex;gap:3px;margin:5px 0 3px}
+#alert .am span{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#alert .am i{display:block;height:100%}
+#alert .as{font-size:12px;opacity:.8}
+#alert.lv2,#alert.lv3{border-color:#ff8a3a}
+#alert.lv4{border-color:#ff4a3a;background:rgba(96,16,12,.82)}
+#alert.lv4 .at{font-size:16px;color:#ffd9d2}
 #score{top:calc(env(safe-area-inset-top,0px) + 112px);right:12px;min-width:168px;font-size:13px}
 #score .hd{font-size:12px;opacity:.7;margin-bottom:3px}
 #score .r{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
@@ -174,6 +184,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="vig"></div>
   <div id="cross" class="fp"></div>
   <div class="card" id="state"></div>
+  <div class="card" id="alert"></div>
   <div class="card" id="wdbar"></div>
   <div class="card" id="score"></div>
   <div class="card" id="keys">
@@ -182,7 +193,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 轉視角　<kbd>1</kbd>～<kbd>5</kbd> 物品欄<br>
     <kbd>E</kbd> 撿起／撤離　左鍵 丟出　右鍵 瞄準<br>
     <kbd>F</kbd> 拿釣竿時：按住蓄力拋竿、提竿、收線<br>
-    <kbd>L</kbd> 照明開關　<kbd>M</kbd> 靜音　<kbd>Esc</kbd> 暫停<br>
+    <kbd>G</kbd> 從魚箱拿魚　<kbd>L</kbd> 照明　<kbd>M</kbd> 靜音<br>
     <span id="lookHint"></span>
   </div>
   <div id="toast"></div>
@@ -219,6 +230,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <p><b>三位管理員</b>分別負責北區、東區、南區巡邏。別進他們的黃色視野，也別讓他們聽見——跑步很吵，蹲下幾乎無聲，蘆葦叢能擋視線。</p>
     <p>釣到的魚和撿到的東西要帶回車子，<b>站在綠圈裡按住 E</b> 才算撤離換錢。被抓就全部沒收，但買過的裝備、魚竿、圖鑑和地圖都會留著。</p>
     <p>場上散落著<b>魚鉤、魚線、浮標</b>，偶爾還有發光的<b>捲線器</b>和<b>遺落的釣竿</b>。把遺落的釣竿帶出去，就能收進你的魚竿收藏。釣到的魚會先放進<b>魚箱</b>，不佔物品欄。</p>
+    <p><b>越晚越危險：</b>前 2 分鐘沒有人巡邏，接著管理員、警犬、無人機會依序出動，大約 8 分鐘後撤離點開始倒數 60 秒關閉，沒離開就全部沒收。被發現、攻擊管理員、陷害釣客都會讓時間提早。</p>
+    <p><b>警犬</b>靠嗅覺，躲起來沒用，丟魚引開或丟東西趕走。<b>無人機</b>從空中看，躲到樹下或蘆葦裡就照不到，也能用東西打下來。</p>
     <p>湖邊還有三個釣客跟你搶。他們會自己釣魚、也會被管理員追。用石頭砸、把香蕉皮丟在他們路上，或把管理員引過去，他們摔倒時會掉東西給你撿。</p>
     <div class="grid">
       <i>WASD</i><span>移動　<b>Shift</b> 跑　<b>Ctrl</b> 蹲　<b>Space</b> 跳</span>
@@ -230,6 +243,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <i>1～7</i><span>切換物品欄（滾輪也可以）</span>
       <i>V</i><span>切換第一／第三人稱　<b>K</b> 測試倒地</span>
       <i>L</i><span>開關照明（要先在主畫面升級照明設備；開燈比較容易被看到）</span>
+      <i>G</i><span>從魚箱拿一條最便宜的魚到手上，丟出去可以引開警犬</span>
       <i>M</i><span>靜音</span>
       <i>Esc</i><span>暫停並放開滑鼠</span>
     </div>
@@ -309,7 +323,7 @@ function springStep(s,t,k,c,dt){s.v+=(-k*(s.x-t)-c*s.v)*dt;s.x+=s.v*dt}
    ========================================================= */
 var SFX=(function(){
   var AC=window.AudioContext||window.webkitAudioContext;
-  var ctx=null,master,sfx,amb,nbuf,windG,waterG,running=false;
+  var ctx=null,master,sfx,amb,nbuf,windG,waterG,droneG,dronePan,running=false;
   var birdT=2,pulseT=0,pulseN=0,reelT=0,creakT=0;
   var api={};
   function vol(k){return SAVE&&typeof SAVE[k]==='number'?SAVE[k]:.7}
@@ -324,6 +338,10 @@ var SFX=(function(){
     nbuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
     var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     windG=bed('lowpass',380,.5);waterG=bed('bandpass',620,.8);
+    droneG=ctx.createGain();droneG.gain.value=0;dronePan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;
+    [168,173,341].forEach(function(f){var o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start()});
+    lp.connect(droneG);droneG.connect(dronePan);dronePan.connect(sfx);
     api.applyVolume();
   }
   // 持續的環境底噪（風、湖水）
@@ -438,6 +456,20 @@ var SFX=(function(){
       tone(b,{f:2440,f2:2590,t:.2+i*.15,v:.16,at:i*.26})}
     if(me)[220,233].forEach(function(f){tone(bus(),{f:f,f2:f*1.5,t:.5,v:.16,w:'sawtooth'})});
   };
+  api.alarm=function(lv){              // 警戒升級：提示音 → 警報 → 長警報
+    if(lv<LOCK)chord([330,311],.2,.4,.2);
+    if(lv===1)return;
+    for(var i=0;i<(lv<LOCK?lv-1:4);i++){
+      tone(bus(),{f:520,f2:880,t:.45,v:.2,w:'sawtooth',at:i*.75,a:.08});
+      tone(bus(),{f:880,f2:520,t:.4,v:.18,w:'sawtooth',at:i*.75+.36,a:.05});
+    }
+  };
+  api.bark=function(pos){var b=bus(pos,45);for(var i=0;i<2;i++){
+    tone(b,{f:430,f2:170,t:.13,v:.4,w:'sawtooth',at:i*.19});hiss(b,{f:950,f2:450,t:.11,v:.35,at:i*.19})}};
+  api.yelp=function(pos){var b=bus(pos,40);tone(b,{f:700,f2:1300,t:.1,v:.25});tone(b,{f:1250,f2:600,t:.25,v:.25,at:.09})};
+  api.ping=function(pos){var b=bus(pos,60);for(var i=0;i<3;i++)tone(b,{f:1760,t:.09,v:.25,w:'square',at:i*.13})};
+  api.crash=function(pos){var b=bus(pos,60);tone(b,{f:900,f2:90,t:.7,v:.3,w:'sawtooth'});hiss(b,{f:2500,f2:300,t:.4,v:.5,at:.6})};
+  api.tick=function(){tone(bus(),{f:1000,t:.08,v:.25,w:'square'})};
   api.lost=function(){chord([440,392,330],.12,.25,.13)};
   api.caught=function(){chord([392,370,349,262],.22,.5,.2,'sawtooth')};
   api.escapeOk=function(){
@@ -470,6 +502,10 @@ var SFX=(function(){
     }
     for(i=0;i<ANGLERS.length;i++)watch(ANGLERS[i],{dt:dt,w:110});
     if(!ctx)return;
+    // 無人機的嗡嗡聲，越近越大
+    var ddx=drone.x-player.pos.x,ddz=drone.z-player.pos.z,dd=Math.hypot(ddx,ddz),dk=drone.on&&drone.down<=0?Math.max(0,1-dd/32):0;
+    droneG.gain.setTargetAtTime(dk*dk*.16,ctx.currentTime,.1);
+    if(dronePan.pan)dronePan.pan.setTargetAtTime(dd>.5?cl((-Math.cos(player.yaw)*ddx+Math.sin(player.yaw)*ddz)/dd,-1,1)*.8:0,ctx.currentTime,.1);
     // 被追的時候有心跳般的低音
     pulseT-=dt;
     if(hunted&&!caught&&pulseT<=0){
@@ -491,7 +527,7 @@ var SFX=(function(){
     }
   };
   // 每幀（含暫停、選單）：遊戲沒在跑的時候把環境音淡出
-  api.active=function(on){if(on!==running){running=on;api.applyVolume()}};
+  api.active=function(on){if(on!==running){running=on;if(ctx&&!on)droneG.gain.setTargetAtTime(0,ctx.currentTime,.08);api.applyVolume()}};
   api.state=function(){return{ctx:ctx,master:master}};
   ['pointerdown','keydown','touchend'].forEach(function(e){document.addEventListener(e,api.unlock,true)});
   document.addEventListener('visibilitychange',function(){
@@ -1429,6 +1465,7 @@ function settleProj(p,idx){
     p.g.position.set(x,.1,z);
     p.g.rotation.set(0,Math.random()*6.28,0);
     debris.push({g:p.g,t:0});
+    if(p.id==='fish')baitDogs(x,z);
   }
 }
 function stepProjectiles(dt){
@@ -1455,6 +1492,16 @@ function stepProjectiles(dt){
       }
     }
     if(hitW)continue;
+    // 命中警犬、無人機
+    var hitB=false;
+    for(var di=0;di<dogs.length;di++){
+      var dg=dogs[di];
+      if(dg.on&&p.id!=='fish'&&np.y<1.3&&Math.hypot(np.x-dg.x,np.z-dg.z)<.75){
+        addSound(np.x,0,np.z,it.noise,0xffe066,true);SFX.hit(p.id,np);hitDog(dg,p.id);hitB=true;break;
+      }
+    }
+    if(!hitB&&drone.on&&drone.down<=0&&Math.hypot(np.x-drone.x,np.y-drone.y,np.z-drone.z)<1.1){hitDrone();hitB=true}
+    if(hitB){scene.remove(p.g);proj.splice(i,1);continue}
     // 命中 AI 釣客
     var hitA=false;
     for(var aj=0;aj<ANGLERS.length;aj++){
@@ -1610,6 +1657,268 @@ var ZONES=[
   {n:'南區　南苑與溪洲', pts:[[-24,-8],[-36,0],[-50,8],[-46,22],[-26,31],[-14,31],[-2,30],[-24,12]]}
 ];
 
+/* =========================================================
+   警戒階段：平靜 → 管理員出動 → 警犬出動 → 無人機升空 → 撤離點關閉
+   heat 的單位是「秒」，會隨時間增加；闖禍等於把時間往前推
+   ========================================================= */
+var AL={
+  steps:[120,270,390,480],      // 各階段開始的時間（秒）；最後一個是撤離點開始倒數關閉
+  countdown:60,                 // 倒數幾秒後撤離點關閉
+  seen:25, hit:20, peel:15, frame:8, drone:20,   // 被發現、攻擊管理員、管理員滑倒、陷害釣客、打下無人機各加幾秒
+  seenCool:10,                  // 被發現後幾秒內不重複加
+  vis:[1,1,1.1,1.2,1.35],       // 各階段管理員的視野倍率
+  spd:[1,1,1.08,1.16,1.28],     // 各階段管理員的移動倍率
+  names:['平靜','管理員出動','警犬出動','無人機升空','撤離點關閉']
+};
+var LOCK=AL.steps.length;
+var ALT={heat:0,lv:0,left:0,seenT:0,note:'',noteT:0,tick:0};
+var crew=[],bustT=0,bustTitle='';      // crew：全部管理員；wardens：目前在場上的
+function addHeat(n,why){
+  if(caught||ALT.lv>=LOCK)return;
+  ALT.heat+=n;ALT.note=why+' +'+n+' 秒';ALT.noteT=3;
+}
+function resetAlert(){
+  ALT.heat=0;ALT.lv=0;ALT.left=0;ALT.seenT=0;ALT.noteT=0;ALT.tick=0;bustT=0;bustTitle='';
+  crew.forEach(function(w){
+    if(w.doll.mode==='rag')w.doll.standUp();
+    w.doll.setVisible(false);
+  });
+  wardens.length=0;
+  resetDogs();resetDrone();
+}
+function resetWarden(w,fromX,fromZ){        // 放回自己的路線上，離指定位置最遠的那一點
+  if(w.doll.mode==='rag')w.doll.standUp();
+  w.state='patrol';w.sState='patrol';w.sMe=false;w.lockT=0;w.goT=0;w.target=null;
+  w.sus=0;w.lost=0;w.look=0;w.stun=0;w.blind=0;w.ragT=0;w.wait=0;
+  var pts=ZONES[w.zone].pts,far=0,fd=-1;
+  for(var k=0;k<pts.length;k++){
+    var q=Math.hypot(pts[k][0]-fromX,pts[k][1]-fromZ);
+    if(q>fd){fd=q;far=k}
+  }
+  w.wp=far;w.x=pts[far][0];w.z=pts[far][1];
+}
+function alertUp(lv){
+  ALT.lv=lv;SFX.alarm(lv);
+  if(lv===1){
+    crew.forEach(function(w){resetWarden(w,player.pos.x,player.pos.z);wardens.push(w)});
+    toast('管理員上班了！別進他們的黃色視野',4000);
+  }else if(lv===2){
+    releaseDogs();
+    toast('警犬出動！躲起來也會被聞到，丟魚可以引開牠們',4500);
+  }else if(lv===3){
+    launchDrone();
+    toast('無人機升空！看到光圈就躲到樹下或蘆葦裡，也可以用東西打下來',4500);
+  }else{
+    ALT.left=AL.countdown;ALT.tick=10;
+    toast('撤離點要關閉了！'+AL.countdown+' 秒內回到車上',4500);
+  }
+}
+function stepAlert(dt){
+  if(bustT>0){bustT-=dt;if(bustT<=0)doBusted();return}
+  if(caught)return;
+  ALT.noteT-=dt;ALT.seenT-=dt;
+  if(ALT.lv<LOCK){
+    ALT.heat+=dt;
+    if(ALT.heat>=AL.steps[ALT.lv])alertUp(ALT.lv+1);
+  }else{
+    ALT.left-=dt;
+    if(ALT.left<=ALT.tick&&ALT.tick>0){ALT.tick--;SFX.tick()}
+    for(var i=0;i<ANGLERS.length;i++){         // 釣客也知道要跑
+      var a=ANGLERS[i];
+      if(!a.gone&&(a.state==='goto'||a.state==='fish'))a.state='leave';
+    }
+    if(ALT.left<=0&&escProg<=0)captured('撤離點關閉，大門鎖上了！','撤離點關閉，來不及離開');
+  }
+}
+
+/* ---------- 警犬：靠嗅覺，蹲下和蘆葦都躲不掉；咬住會拖慢你並大聲吠叫 ---------- */
+var DOG={ smell:10, lose:20, walk:3, run:5.9, bite:1.25, biteTime:3.5, rest:7, slow:.55, bark:20, eat:11, fish:16 };
+var dogs=[],dogGrab=0;
+function makeDog(owner){
+  var g=new THREE.Group(),fur=M(0x4a3524),tan=M(0xb98a52),vest=M(0xff8c1a),blk=M(0x1c1a1a),legs=[];
+  function box(w,h,d,m,x,y,z,par){
+    var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(par||g).add(b);return b;
+  }
+  box(.3,.32,.8,fur,0,.55,0);box(.34,.34,.36,vest,0,.56,.02);
+  var head=new THREE.Group();head.position.set(0,.8,.46);g.add(head);
+  box(.26,.26,.28,fur,0,0,0,head);box(.15,.13,.2,tan,0,-.05,.22,head);box(.07,.06,.05,blk,0,-.01,.33,head);
+  [-.09,.09].forEach(function(x){
+    box(.07,.16,.05,blk,x,.19,-.04,head);box(.04,.04,.02,blk,x,.04,.145,head);
+  });
+  var tail=box(.07,.07,.34,fur,0,.74,-.5);tail.rotation.x=.7;
+  [[-.1,.28],[.1,.28],[-.1,-.28],[.1,-.28]].forEach(function(q){
+    var l=new THREE.Group();l.position.set(q[0],.42,q[1]);g.add(l);
+    box(.09,.42,.1,tan,0,-.21,0,l);legs.push(l);
+  });
+  g.visible=false;scene.add(g);
+  dogs.push({g:g,head:head,tail:tail,legs:legs,owner:owner,on:false,x:0,z:0,yaw:0,state:'heel',
+    t:0,barkT:0,ph:0,speed:0,ex:0,ez:0});
+}
+function resetDogs(){dogGrab=0;dogs.forEach(function(d){d.on=false;d.g.visible=false;d.state='heel';d.t=0;d.speed=0})}
+function releaseDogs(){
+  dogs.forEach(function(d){
+    d.on=true;d.g.visible=true;d.state='heel';d.t=0;
+    d.x=d.owner.x+1.2;d.z=d.owner.z+1.2;clampWorld(d,.4);pushOutWater(d,.4);
+  });
+}
+function hitDog(d,id){
+  SFX.yelp(d);d.t=id==='stone'?9:6;d.state='flee';
+  toast('警犬被打跑了，但牠還會回來');
+}
+// 魚落地：附近的警犬會跑去吃
+function baitDogs(x,z){
+  var n=0;
+  dogs.forEach(function(d){
+    if(d.on&&d.state!=='eat'&&Math.hypot(d.x-x,d.z-z)<DOG.fish){d.state='eat';d.t=DOG.eat;d.ex=x;d.ez=z;n++}
+  });
+  if(n)toast('警犬跑去吃魚了！');
+}
+function stepDogs(dt){
+  dogGrab=0;
+  for(var i=0;i<dogs.length;i++){
+    var d=dogs[i],o=d.owner,spd=0;
+    if(!d.on)continue;
+    var pd=Math.hypot(player.pos.x-d.x,player.pos.z-d.z);
+    d.barkT-=dt;
+    if(d.state==='track'){
+      if(caught||pd>DOG.lose){d.state='heel';if(!caught)toast('甩掉警犬了')}
+      else if(pd<DOG.bite){                     // 咬住：拖慢玩家，咬一陣子會鬆口
+        dogGrab=1;d.t-=dt;faceWarden(d,Math.atan2(player.pos.x-d.x,player.pos.z-d.z),dt,10);
+        if(d.t<=0){d.state='rest';d.t=DOG.rest}
+      }else spd=moveWarden(d,player.pos.x,player.pos.z,DOG.run,dt);
+      if(d.barkT<=0&&!caught){                  // 吠叫會把管理員引到你這裡
+        d.barkT=1.1+Math.random()*.6;SFX.bark(d);
+        addSound(player.pos.x,0,player.pos.z,DOG.bark,0xff8a3a,true);
+      }
+    }else if(d.state==='eat'){
+      if(Math.hypot(d.ex-d.x,d.ez-d.z)>.7&&d.t>0)spd=moveWarden(d,d.ex,d.ez,DOG.run,dt);
+      d.t-=dt;if(d.t<=0)d.state='heel';
+    }else if(d.state==='flee'){
+      var ax=d.x-player.pos.x,az=d.z-player.pos.z,al=Math.hypot(ax,az)||1;
+      if(al<24)spd=moveWarden(d,d.x+ax/al*6,d.z+az/al*6,DOG.run,dt);
+      d.t-=dt;if(d.t<=0)d.state='heel';
+    }else{
+      if(d.state==='rest'){d.t-=dt;if(d.t<=0)d.state='heel'}
+      var hx=o.x+Math.cos(o.yaw)*1.3,hz=o.z-Math.sin(o.yaw)*1.3,hd=Math.hypot(hx-d.x,hz-d.z);
+      if(hd>.6)spd=moveWarden(d,hx,hz,hd>4?DOG.run:DOG.walk,dt);
+      if(d.state==='heel'&&!caught&&pd<DOG.smell){
+        d.state='track';d.t=DOG.biteTime;d.barkT=.15;toast('警犬聞到你了！丟魚或丟東西趕走牠');
+      }
+    }
+    // 踩到香蕉皮一樣會滑倒
+    for(var k=0;k<peels.length;k++)if(Math.hypot(peels[k].x-d.x,peels[k].z-d.z)<.55){
+      scene.remove(peels[k].g);peels.splice(k,1);hitDog(d,'stone');break;
+    }
+    d.speed+=(spd-d.speed)*Math.min(1,dt*9);d.ph+=d.speed*dt*3.4;
+    var sw=Math.min(.8,d.speed*.16);
+    for(var l=0;l<4;l++)d.legs[l].rotation.x=Math.sin(d.ph+(l===0||l===3?0:Math.PI))*sw;
+    d.head.rotation.x=d.state==='eat'&&spd===0?.9+Math.sin(T*14)*.12:0;
+    d.head.position.y=d.state==='eat'&&spd===0?.5:.8;
+    d.tail.rotation.y=Math.sin(T*(d.state==='eat'?16:7))*.5;
+    d.g.position.set(d.x,Math.abs(Math.sin(d.ph))*Math.min(.12,d.speed*.02),d.z);d.g.rotation.y=d.yaw;
+  }
+}
+
+/* ---------- 無人機：從空中用光圈搜索，樹下和蘆葦裡照不到；可以打下來 ---------- */
+var DRN={ h:5.5, r:4.6, speed:4.2, chase:4.8, scan:1.1, cool:7, follow:6, down:28, shade:2.1 };
+var drone=(function(){
+  var g=new THREE.Group(),b=M(0x2a2d36),rot=[];
+  var body=new THREE.Mesh(new THREE.BoxGeometry(.6,.2,.6),b);g.add(body);
+  var eye=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0x7fd4ff}));
+  eye.position.y=-.14;g.add(eye);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){
+    var arm=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.08),b);
+    arm.position.set(q[0]*.4,.03,q[1]*.4);arm.rotation.y=q[0]*q[1]>0?-Math.PI/4:Math.PI/4;g.add(arm);
+    var r=new THREE.Mesh(new THREE.BoxGeometry(.7,.02,.07),M(0xc8ccd6));
+    r.position.set(q[0]*.58,.12,q[1]*.58);g.add(r);rot.push(r);
+  });
+  var mat=new THREE.MeshBasicMaterial({color:0x7fd4ff,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide});
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(DRN.r,30),mat);disc.rotation.x=-Math.PI/2;
+  var bm=new THREE.MeshBasicMaterial({color:0x7fd4ff,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide});
+  var beam=new THREE.Mesh(new THREE.ConeGeometry(DRN.r,DRN.h,24,1,true),bm);
+  g.visible=disc.visible=beam.visible=false;scene.add(g);scene.add(disc);scene.add(beam);
+  return{g:g,rot:rot,disc:disc,beam:beam,mat:mat,bm:bm,eye:eye,on:false,x:0,z:0,y:0,vy:0,tx:0,tz:0,
+    scan:0,cool:0,follow:0,down:0};
+})();
+function resetDrone(){drone.on=false;drone.g.visible=drone.disc.visible=drone.beam.visible=false}
+function dronePick(){        // 一半機會往玩家附近搜，一半隨便飛
+  var W=CONFIG.world;
+  if(Math.random()<.5){drone.tx=player.pos.x+(Math.random()-.5)*26;drone.tz=player.pos.z+(Math.random()-.5)*26}
+  else{drone.tx=W.minX+Math.random()*(W.maxX-W.minX);drone.tz=W.minZ+Math.random()*(W.maxZ-W.minZ)}
+  drone.tx=cl(drone.tx,W.minX+3,W.maxX-3);drone.tz=cl(drone.tz,W.minZ+3,W.maxZ-3);
+}
+function launchDrone(){
+  var W=CONFIG.world;
+  drone.on=true;drone.g.visible=true;drone.down=0;drone.scan=drone.follow=0;drone.cool=2;drone.y=DRN.h+6;
+  drone.x=player.pos.x<W.cx?W.maxX-4:W.minX+4;drone.z=player.pos.z<W.cz?W.maxZ-4:W.minZ+4;
+  drone.g.rotation.set(0,0,0);dronePick();
+}
+function underShade(x,z){     // 樹冠下或蘆葦叢裡，空中看不到
+  var i,t;
+  for(i=0;i<World.trees.length;i++){t=World.trees[i];if(Math.hypot(t.x-x,t.z-z)<DRN.shade)return true}
+  for(i=0;i<World.covers.length;i++){t=World.covers[i];if(Math.hypot(t.x-x,t.z-z)<t.r+.3)return true}
+  return false;
+}
+function hitDrone(){
+  drone.down=DRN.down;drone.vy=1.5;drone.scan=drone.follow=0;SFX.crash(drone);
+  addHeat(AL.drone,'打下無人機');toast('打中無人機！它暫時飛不起來了',3000);
+}
+function stepDrone(dt){
+  var d=drone;
+  if(!d.on)return;
+  if(d.down>0){
+    d.down-=dt;d.vy-=14*dt;d.y=Math.max(.2,d.y+d.vy*dt);
+    if(d.y>.25){d.g.rotation.x+=dt*7;d.g.rotation.z+=dt*5}
+    d.g.position.set(d.x,d.y,d.z);d.disc.visible=d.beam.visible=false;
+    if(d.down<=0){d.g.rotation.set(0,0,0);d.cool=2;dronePick()}
+    return;
+  }
+  d.y+=(DRN.h-d.y)*Math.min(1,dt*1.3);d.cool-=dt;d.follow-=dt;
+  if(d.follow>0&&!caught){d.tx=player.pos.x;d.tz=player.pos.z}
+  var dx=d.tx-d.x,dz=d.tz-d.z,l=Math.hypot(dx,dz);
+  if(l>.4){var v=Math.min(l/dt,d.follow>0?DRN.chase:DRN.speed);d.x+=dx/l*v*dt;d.z+=dz/l*v*dt;d.g.rotation.y=Math.atan2(dx,dz)}
+  else if(d.follow<=0)dronePick();
+  var see=!caught&&Math.hypot(player.pos.x-d.x,player.pos.z-d.z)<DRN.r&&!underShade(player.pos.x,player.pos.z);
+  d.scan=see?Math.min(1,d.scan+dt/DRN.scan):Math.max(0,d.scan-dt*1.5);
+  if(see&&d.scan>=1){
+    d.follow=DRN.follow;
+    if(d.cool<=0){
+      d.cool=DRN.cool;SFX.ping(d);toast('被無人機拍到了！管理員正在趕來',3000);
+      if(ALT.seenT<=0){ALT.seenT=AL.seenCool;addHeat(AL.seen,'被無人機發現')}
+      wardens.forEach(function(w){
+        if(w.state!=='chase'&&w.doll.mode!=='rag'){
+          w.state='suspicious';w.goT=0;w.tx=player.pos.x;w.tz=player.pos.z;w.look=WD.lookTime;w.sus=Math.max(w.sus,.3);
+        }
+      });
+    }
+  }
+  var col=d.follow>0?0xff4a3a:d.scan>0?0xffa83a:0x7fd4ff;
+  d.mat.color.setHex(col);d.bm.color.setHex(col);d.eye.material.color.setHex(col);
+  d.mat.opacity=.45+d.scan*.2;
+  d.disc.visible=d.beam.visible=true;
+  d.disc.position.set(d.x,.13,d.z);d.beam.position.set(d.x,d.y/2,d.z);d.beam.scale.y=d.y/DRN.h;
+  d.g.position.set(d.x,d.y+Math.sin(T*3)*.08,d.z);
+  for(var i=0;i<4;i++)d.rot[i].rotation.y+=dt*40;
+}
+function updateAlertHud(){
+  var el=$('alert'),lv=ALT.lv,lock=lv>=LOCK;
+  var col=['#7fe3b0','#ffe066','#ffb03a','#ff8a3a','#ff4a3a'][lv];
+  el.className='card lv'+lv+(isTouch?' t':'');el.innerHTML='';
+  el.appendChild(mk('div','at',lock?'撤離點關閉倒數 '+Math.max(0,Math.ceil(ALT.left))+' 秒':AL.names[lv]));
+  var m=mk('div','am');
+  for(var i=0;i<LOCK;i++){
+    var a=i?AL.steps[i-1]:0,seg=mk('span'),f=mk('i');
+    seg.style.flex=String(AL.steps[i]-a);
+    f.style.width=(lock?100:cl((ALT.heat-a)/(AL.steps[i]-a),0,1)*100)+'%';f.style.background=col;
+    seg.appendChild(f);m.appendChild(seg);
+  }
+  el.appendChild(m);
+  var left=lock?0:Math.max(0,Math.ceil(AL.steps[lv]-ALT.heat));
+  el.appendChild(mk('div','as',ALT.noteT>0?ALT.note:
+    lock?'撤離點 '+Math.round(Math.hypot(ESC.x-player.pos.x,ESC.z-player.pos.z))+' 公尺':
+    Math.floor(left/60)+':'+('0'+left%60).slice(-2)+' 後'+AL.names[lv+1]));
+}
+
 function makeWarden(zi){
   var d=makeDoll({shirt:0xff8c1a,pant:0x2d3a55,shoe:0x2a2a30,skin:0xf0c49a,cap:0x2f5fa8});
   var cg=new THREE.CircleGeometry(WD.visRange,26,-Math.PI/2-WD.visHalf,WD.visHalf*2);
@@ -1668,6 +1977,7 @@ function faceWarden(w,target,dt,rate){
 }
 
 function hitWarden(w,id,pos){
+  addHeat(AL.hit,'攻擊管理員');
   addSound(pos.x,0,pos.z,ITEMS[id].noise,0xffe066,true);SFX.hit(id,pos);
   if(id==='stone'){w.stun=2.2;toast('石頭命中！管理員暈了兩秒')}
   else if(id==='mud'){w.blind=5;toast('泥巴糊臉！他的視野縮小五秒')}
@@ -1689,6 +1999,7 @@ function wardenPeel(w){
       w.doll.ragInit(new THREE.Vector3(Math.sin(w.yaw),0,Math.cos(w.yaw)).multiplyScalar(Math.max(2,w.speed)));
       w.ragT=3.4;w.state='suspicious';w.sus=Math.max(w.sus,.5);
       w.tx=player.pos.x;w.tz=player.pos.z;w.look=WD.lookTime;
+      addHeat(AL.peel,'管理員滑倒');
       toast('管理員踩到香蕉皮了！');
       return true;
     }
@@ -1717,7 +2028,7 @@ function stepWarden(w,dt,pspd){
   }
 
   // --- 感知：玩家和 AI 釣客都是目標 ---
-  var range=WD.visRange*(w.blind>0?.3:1);
+  var mul=AL.spd[ALT.lv],range=WD.visRange*AL.vis[ALT.lv]*(w.blind>0?.3:1);
   var cands=[];
   if(!caught)cands.push({x:player.pos.x,z:player.pos.z,crouch:player.crouch,
     down:player.down,spd:pspd,isP:true,ang:null});
@@ -1753,7 +2064,7 @@ function stepWarden(w,dt,pspd){
     if(Math.hypot(so.x-w.x,so.z-w.z)<so.r){
       so.heard=true;
       if(w.state!=='chase'&&!caught){
-        w.state='suspicious';w.tx=so.x;w.tz=so.z;
+        w.state='suspicious';w.tx=so.x;w.tz=so.z;w.goT=0;
         w.look=WD.lookTime;w.sus=Math.max(w.sus,.3);
       }
     }
@@ -1761,7 +2072,8 @@ function stepWarden(w,dt,pspd){
 
   // --- 狀態轉換與移動 ---
   if(w.sus>=1&&w.state!=='chase'){
-    w.state='chase';w.lost=0;
+    w.state='chase';w.lost=0;w.goT=0;
+    if(w.targetIsP&&ALT.seenT<=0){ALT.seenT=AL.seenCool;addHeat(AL.seen,'被發現')}
     toast(w.targetIsP?'被發現了！快跑！':('管理員盯上 '+(w.target?w.target.name:'別人')+' 了'));
   }
   var spd=0;
@@ -1772,7 +2084,7 @@ function stepWarden(w,dt,pspd){
     else ok=false;
     if(!ok){w.state='suspicious';w.sus=.4;w.look=WD.lookTime}
     else{
-      spd=moveWarden(w,tx,tz,WD.run,dt);
+      spd=moveWarden(w,tx,tz,WD.run*mul,dt);
       if(Math.hypot(tx-w.x,tz-w.z)<WD.catchDist){
         if(w.targetIsP)captured(); else anglerCaught(w.target,w);
       }
@@ -1786,13 +2098,15 @@ function stepWarden(w,dt,pspd){
       }
     }
   }else if(w.state==='suspicious'){
+    var dry={x:w.tx,z:w.tz};pushOutWater(dry,.6);clampWorld(dry,.6);w.tx=dry.x;w.tz=dry.z;   // 查看點在水裡就改成岸邊
     var td=Math.hypot(w.tx-w.x,w.tz-w.z);
-    if(td>1){ spd=moveWarden(w,w.tx,w.tz,WD.walk*1.4,dt); }
+    w.goT=(w.goT||0)+dt;      // 走太久還到不了（例如聲音在湖中央）就當作到了
+    if(td>1&&w.goT<15){ spd=moveWarden(w,w.tx,w.tz,WD.walk*1.4*mul,dt); }
     else{
       w.look-=dt;
       faceWarden(w,w.yaw+Math.sin(T*1.6)*1.3,dt,3);
       if(w.look<=0){
-        w.state='patrol';
+        w.state='patrol';w.goT=0;
         var zpts=ZONES[w.zone].pts,bi=0,bd=1e9;
         for(var i2=0;i2<zpts.length;i2++){
           var q2=Math.hypot(zpts[i2][0]-w.x,zpts[i2][1]-w.z);
@@ -1807,7 +2121,7 @@ function stepWarden(w,dt,pspd){
       w.wait-=dt;
       faceWarden(w,w.yaw+Math.sin(T*1.2)*1.1,dt,2.5);
       if(w.wait<=0){w.wp=(w.wp+1)%zp2.length;w.wait=WD.waitTime}
-    }else spd=moveWarden(w,t[0],t[1],WD.walk,dt);
+    }else spd=moveWarden(w,t[0],t[1],WD.walk*mul,dt);
   }
 
   wardenPeel(w);
@@ -1823,7 +2137,7 @@ function wardenLook(w){
   var col=w.state==='chase'?0xff4a3a:(w.sus>.05||w.state==='suspicious'?0xffa83a:0xffe066);
   w.cone.material.color.setHex(col);
   w.cone.material.opacity=w.state==='chase'?.34:.22;
-  w.cone.scale.setScalar(w.blind>0?.32:1);
+  w.cone.scale.setScalar((w.blind>0?.32:1)*AL.vis[ALT.lv]);
   w.mat.color.setHex(col);
   w.mark.visible=(w.state!=='patrol');
   w.mark.rotation.y+=.04;
@@ -1831,13 +2145,16 @@ function wardenLook(w){
 function stepWardens(dt,pspd){
   for(var i=0;i<wardens.length;i++)stepWarden(wardens[i],dt,pspd);
 }
-function captured(){
+function captured(msg,title){
   if(caught)return;
   caught=true;
-  fall('被管理員抓到了！',1,0);SFX.caught();
-  setTimeout(doBusted,2600);
+  fall(msg||'被管理員抓到了！',1,0);SFX.caught();
+  bustTitle=title||'被管理員抓到';bustT=2.6;
 }
 makeWarden(0);makeWarden(1);makeWarden(2);   // 三個管理員，各自負責一區
+crew=wardens.slice();wardens.length=0;               // 開局沒有管理員，第一階段才上場
+crew.forEach(function(w){w.doll.setVisible(false)});
+makeDog(crew[0]);makeDog(crew[2]);
 
 /* =========================================================
    第六階段（單機版）：AI 釣客
@@ -1884,7 +2201,7 @@ function anglerFall(a,vel,msg,byPlayer){
   a.ragT=3.2;anglerDrop(a,30);
   if(msg)toast(msg);
   if(byPlayer){
-    a.ragT=WD.pinTime;
+    a.ragT=WD.pinTime;addHeat(AL.frame,'陷害釣客');
     addSound(a.x,0,a.z,9,0xffe066,true);
     var nw=null,nd=1e9;
     for(var i=0;i<wardens.length;i++){
@@ -2226,7 +2543,7 @@ function doBusted(){
 function showSettle(ok,lines,v){
   paused=true;
   if(locked&&document.exitPointerLock)document.exitPointerLock();   // 結算畫面要能點按鈕
-  $('stTitle').textContent=ok?'成功撤離':'被管理員抓到';
+  $('stTitle').textContent=ok?'成功撤離':(bustTitle||'被管理員抓到');
   var body=$('stBody');body.innerHTML='';
   function row(a,b,cls){
     var d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');
@@ -2241,7 +2558,7 @@ function showSettle(ok,lines,v){
     });
   }else row('沒有帶出任何值錢的東西','—');
   row(ok?'本次收入':'全部沒收',(ok?'+'+v:(v>0?'-'+v:'0'))+' 元',ok?'good':'bad');
-  row('用時',Math.round(runT)+' 秒');
+  row('用時',Math.floor(runT/60)+' 分 '+Math.floor(runT%60)+' 秒・階段：'+AL.names[ALT.lv]);
   row('持有金錢',SAVE.money+' 元','good');
   var rival=document.createElement('div');rival.className='sub';
   var names=[];
@@ -2276,17 +2593,7 @@ function newRun(){
   resetInventory();
   clearField();scatterPickups();
   sounds.forEach(function(s){if(s.ring)scene.remove(s.ring)});sounds.length=0;
-  for(var i=0;i<wardens.length;i++){
-    var w=wardens[i];
-    if(w.doll.mode==='rag')w.doll.standUp();
-    w.state='patrol';w.sState='patrol';w.sMe=false;w.lockT=0;w.sus=0;w.lost=0;w.look=0;w.stun=0;w.blind=0;w.ragT=0;w.wait=0;
-    var zp3=ZONES[w.zone].pts,far=0,fd=-1;
-    for(var k=0;k<zp3.length;k++){
-      var q=Math.hypot(zp3[k][0]-ESC.x,zp3[k][1]-ESC.z);
-      if(q>fd){fd=q;far=k}
-    }
-    w.wp=far;w.x=zp3[far][0];w.z=zp3[far][1];
-  }
+  resetAlert();
   for(var j=0;j<ANGLERS.length;j++){
     var a=ANGLERS[j];
     if(a.doll.mode==='rag')a.doll.standUp();
@@ -2307,7 +2614,7 @@ var SPECIES=[
   {n:'鱸魚',   c:0x5f8f86, w:[.8,3],    v:52,  fight:1.7, depth:.85},
   {n:'錦鯉',   c:0xff6a3d, w:[2,7],     v:130, fight:2.0, depth:1}
 ];
-ITEMS.fish={name:'魚',throwable:true,stack:1,value:0};
+ITEMS.fish={name:'魚',throwable:true,stack:1,value:0,noise:3,bounce:.1};
 
 
 function pickSpecies(depth){
@@ -2341,6 +2648,14 @@ function rodAnchor(){
       .addScaledVector(d,.55).addScaledVector(r,.28);
   }
   var v=new THREE.Vector3(0,1.45,0);rodTP.localToWorld(v);return v;
+}
+function takeFish(){          // 從魚箱拿一條最便宜的魚到手上（引開警犬用）
+  if(!fishBox.length){toast('魚箱是空的');return}
+  var i,k=0;
+  for(i=0;i<inventory.length&&inventory[i];i++);
+  if(i>=inventory.length){SFX.deny();toast('物品欄滿了');return}
+  fishBox.forEach(function(f,n){if(f.v<fishBox[k].v)k=n});
+  inventory[i]={id:'fish',n:1,f:fishBox.splice(k,1)[0]};selectSlot(i);
 }
 function holdingRod(){var s=inventory[slotSel];return !!(s&&s.id==='rod')}
 function fishEnd(msg){
@@ -2548,6 +2863,7 @@ window.addEventListener('keydown',function(e){
   if(k==='k'&&!e.repeat)knockDown();
   if(k==='l'&&!e.repeat)setLight(!lightOn);
   if(k==='m'&&!e.repeat)toggleMute();
+  if(k==='g'&&!e.repeat&&doll.mode!=='rag')takeFish();
   if(k==='control')e.preventDefault();
 });
 window.addEventListener('keyup',function(e){
@@ -2716,9 +3032,9 @@ cv.addEventListener('wheel',function(e){
    UI
    ========================================================= */
 var toastT=null;
-function toast(t){
+function toast(t,ms){
   var e=$('toast');e.textContent=t;e.classList.add('on');
-  clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},2000);
+  clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},ms||2000);
 }
 function setView(tp){
   thirdPerson=tp;
@@ -2764,7 +3080,7 @@ function updateScore(){
   });
 }
 function updateWardenHud(){
-  if(!wardens.length)return;
+  if(!wardens.length){$('wdbar').textContent='管理員還沒上班';return}
   // 顯示最該注意的那一位：正在追你的優先，否則取最近的
   var w=null,bd=1e9;
   for(var i=0;i<wardens.length;i++){
@@ -3106,6 +3422,7 @@ function update(dt){
     // 目標水平速度
     var base=player.run?P.runSpeed:P.walkSpeed;
     if(player.crouch)base*=P.crouchMul;
+    if(dogGrab)base*=DOG.slow;             // 被警犬咬住
     // 以玩家面向為基準：前 = (sin yaw, cos yaw)，右 = 前 × 上 = (-fz, fx)
     var fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);
     var fwd=-iz, rgt=ix;              // W 給 iz=-1，所以前進量是 -iz
@@ -3164,6 +3481,9 @@ function update(dt){
   stepFishing(dt,spd);
   stepAnglers(dt);
   stepWardens(dt,spd);
+  stepDogs(dt);
+  stepDrone(dt);
+  stepAlert(dt);
 
   // 手持物品
   var slot=inventory[slotSel],holdId=slot?slot.id:null;
@@ -3254,12 +3574,14 @@ function update(dt){
     }else pr.classList.remove('on');
   }
   if(escRing){
+    escRing.material.color.setHex(ALT.lv>=LOCK?0xff5a44:0x7fe3b0);
     escRing.material.opacity=.3+.25*Math.sin(T*3)+escProg*.45;
     escRing.scale.setScalar(1+escProg*.12);
   }
 
   updateState(spd);
   updateWardenHud();
+  updateAlertHud();
   updateScore();
 }
 
