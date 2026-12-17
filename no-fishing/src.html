@@ -5236,18 +5236,19 @@ var MENU3D=(function(){
       else if(ev.t>=2.2)turnTo(guard,Math.atan2(OUT[2][0]-gp.x,OUT[2][1]-gp.z),dt);
       if(!kid.visible&&ev.t>3){ev={ph:'gleave',t:0,k:0,path:nearestOut(gp)};say('跑得真快……',1.8,{who:guard.d.look.head})}
     }else if(ev.ph==='gleave'){                   // 管理員從入口離開
-      if(ev.t>1.4){ev.k=follow(guard,ev.path,ev.k,1.8,dt);
+      if(ev.t>.6){ev.k=follow(guard,ev.path,ev.k,3.2,dt);
         if(ev.k>=ev.path.length){guard.outer.visible=false;ev={ph:'npcIn',t:0,k:0};
           resetNpc();npc.outer.visible=true;place(npc,IN[0][0],IN[0][1],0)}}
     }else if(ev.ph==='npcIn'){                    // 另一個釣客跑來佔位子
-      if(ev.k<IN.length)ev.k=follow(npc,IN,ev.k,4.2,dt);
+      if(ev.k<IN.length)ev.k=follow(npc,IN,ev.k,5.6,dt);
       else{turnTo(npc,HOME.yaw,dt);if(!ev.s){ev.s=1;say(pick(['沒人？這位子我的了！','嘿嘿，好位子']),2.2,{who:npc.d.look.head})}
-        if(ev.t>2&&angDiff(npc.outer.rotation.y,HOME.yaw)<.1)ev={ph:'npcFish',t:0}}
+        if(angDiff(npc.outer.rotation.y,HOME.yaw)<.1){ev={ph:'guard2',t:0,k:0};guard.outer.visible=true;place(guard,IN[0][0],IN[0][1],0)}}
     }else if(ev.ph==='npcFish'){                  // 他開心地釣魚，沒注意後面
       if(ev.t>1.2&&!ev.s){ev.s=1;say('♪',1.6,{who:npc.d.look.head})}
       if(ev.t>2.5){ev={ph:'guard2',t:0,k:0};guard.outer.visible=true;place(guard,IN[0][0],IN[0][1],0)}
-    }else if(ev.ph==='guard2'){                   // 管理員走過來，最後躡手躡腳
-      if(ev.k<IN.length-1)ev.k=follow(guard,IN,ev.k,2.2,dt);
+    }else if(ev.ph==='guard2'){                   // 紅帽子開心釣魚，管理員從後面走過來，最後躡手躡腳
+      if(ev.t>1.2&&!ev.s){ev.s=1;say('♪',1.6,{who:npc.d.look.head})}
+      if(ev.k<IN.length-1)ev.k=follow(guard,IN,ev.k,4.2,dt);
       else walk(guard,np.x+.9,np.z+.5,1.3,dt);
       if(Math.hypot(gp.x-np.x,gp.z-np.z)<1.3){
         ev={ph:'caught',t:0};

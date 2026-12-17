@@ -18,6 +18,8 @@ maps/*.json       地形編輯器匯出的地圖（beginner／easy／complex）�
 build.py          把以上合成 no-fishing.html
 test/smoke.js     Playwright 冒煙測試
 no-fishing.html   建置產物（可直接雙擊開）
+vercel.json       Vercel 網站設定：/ 打開遊戲、安全標頭（只能載入自己的內容，不能連外）
+.vercelignore     網站上只放 no-fishing.html，原始碼、地圖、測試、說明都不公開
 ```
 
 ### 建置

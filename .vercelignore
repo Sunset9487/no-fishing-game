@@ -1,0 +1,6 @@
+# 不管 Vercel 的 Root Directory 有沒有設，都只公開建置好的遊戲
+/*
+!/vercel.json
+!/no-fishing
+/no-fishing/*
+!/no-fishing/no-fishing.html
