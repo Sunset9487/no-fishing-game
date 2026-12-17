@@ -238,6 +238,33 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .slot img{position:absolute;left:50%;top:5px;width:38px;height:38px;transform:translateX(-50%);pointer-events:none}
 .slot.has img+span{font-size:10.5px;opacity:.85}
 .slot.has{padding-bottom:3px}
+/* ---------- 物品欄與背包（照參考圖：深色方格、圖示、右下角數量，左下角背包按鈕） ---------- */
+#bar{gap:9px}
+.slot{width:66px;height:66px;border-radius:12px;background:rgba(40,44,52,.82);border:3px solid rgba(255,255,255,.12);
+  box-shadow:0 4px 10px rgba(0,0,0,.35);padding:0;font-size:11px}
+.slot.sel{border-color:#ffd04a;background:rgba(70,62,38,.88);box-shadow:0 0 0 2px rgba(255,208,74,.35),0 0 14px rgba(255,208,74,.55)}
+.slot i{top:2px;left:5px;font-size:12px;font-weight:800;opacity:.9;color:#fff}
+.slot.sel i{color:#ffd04a}
+.slot b{top:auto;bottom:2px;right:5px;font-size:13px;font-weight:800}
+.slot img{top:7px;width:46px;height:46px}
+.slot.has span{display:none}
+.slot span{align-self:center;opacity:.75}
+.slot.boxs{border-style:solid}
+#bagBtn{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:none;align-items:center;gap:8px;
+  background:rgba(40,44,52,.82);border-radius:14px;padding:6px 12px 6px 6px;box-shadow:0 4px 10px rgba(0,0,0,.35);z-index:5;cursor:pointer}
+#bar.on ~ #bagBtn{display:flex}
+#bagBtn svg{width:46px;height:46px}
+#bagBtn b{display:block;font-size:16px}
+#bagBtn kbd{display:inline-block;margin-top:2px;background:rgba(255,255,255,.18);border-radius:5px;padding:0 6px;font:inherit;font-size:12px}
+#bagPanel{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(300px,80vw);max-height:60vh;overflow-y:auto;
+  display:none;background:rgba(30,34,42,.92);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;z-index:6}
+#bagPanel.on{display:block}
+#bagPanel h3{margin:0 0 6px;font-size:15px}
+#bagPanel .ln{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+#bagPanel .ln b{color:var(--acc)}
+#bagPanel .sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);opacity:.75;font-size:12px}
+@media (max-width:620px){.slot{width:52px;height:52px}.slot img{width:36px;height:36px;top:5px}#bagBtn span{display:none}}
+#bar:not(.on) ~ #bagPanel{display:none!important}
 </style>
 </head>
 <body>
@@ -280,6 +307,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 
 <div id="bar"></div>
+<div id="bagBtn" title="背包（Tab）">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 12a7 7 0 0114 0v2h-4v-2a3 3 0 00-6 0v2h-4z" fill="#7a5232"/>
+  <rect x="8" y="13" width="32" height="30" rx="7" fill="#c98f4e"/><rect x="8" y="13" width="32" height="12" rx="6" fill="#a8723a"/>
+  <rect x="14" y="29" width="20" height="10" rx="3" fill="#b07d42"/><rect x="21" y="21" width="6" height="7" rx="1.5" fill="#e8c15a"/></svg>
+  <span><b>背包</b><kbd>Tab</kbd></span>
+</div>
+<div id="bagPanel"></div>
 
 <div class="scr on" id="menu">
   <div id="mLogo">
@@ -1862,6 +1896,8 @@ function makeDoll(pal){
     return{p:p,f:f};
   }
   var aL=mkArm(-.34),aR=mkArm(.34),lL=mkLeg(-.16),lR=mkLeg(.16);
+  var shirts=[];holder.traverse(function(m){if(m.isMesh&&m.material.color.getHex()===C_SHIRT)shirts.push(m)});
+  D.look={head:hd.g,body:up,shirts:rememberColor(shirts),shoes:rememberColor([lL.f,lR.f])};   // 裝備掛點（dressUp 用）
   var marks=[headMark,neckMark,pelvMark,aL.p,aR.p,lL.p,lR.p,aL.h,aR.h,lL.f,lR.f];
 
   // ---- 布娃娃用網格（世界座標） ----
@@ -2107,9 +2143,17 @@ var slotSel=0;
 var THROW_QUICK=16, THROW_AIM=24, GRAV=19;
 var STRAIGHT_T=.5;   // 投擲物先沿直線飛這麼久，之後才開始下墜
 
+var ROD_LOOK={
+  basic: {s:[0x8a5a2b,0x96643a,0xa0703f],w:0xe8cf9a,r:0x3f6f9e,k:0xf1e3c4},
+  carbon:{s:[0x2b2d33,0x34363d,0x3d4048],w:0xc8463c,r:0xb9bcc4,k:0x2b2d33},
+  long:  {s:[0xe8e6df,0xdcdad2,0xd0cec6],w:0x3a6fd0,r:0x2a5aa0,k:0xf1e3c4},
+  bamboo:{s:[0xc9b25a,0xbfa94e,0xd2bb64],w:0x6b8a3a,r:0x7a5a32,k:0xe8d9a8},
+  legend:{s:[0x7a1f1f,0x8a2424,0x9a2a2a],w:0xe8b83a,r:0xd9a92a,k:0xe8b83a}
+};
 function makeRod(opt){
-  // 照參考圖：分節的木頭竿身、銀色導環、藍色捲線器配奶油色握把
+  // 照參考圖：分節的木頭竿身、銀色導環、藍色捲線器配奶油色握把；換了魚竿顏色會跟著變
   opt=opt||{};
+  var RL=ROD_LOOK[opt.kind]||ROD_LOOK.basic;
   var g=new THREE.Group();
   var grip=new THREE.Mesh(new THREE.CylinderGeometry(.04,.034,.32,6),M(0x5a3820));
   grip.position.y=.16;g.add(grip);
@@ -2117,19 +2161,19 @@ function makeRod(opt){
   butt.position.y=.02;g.add(butt);
   var seat=new THREE.Mesh(new THREE.BoxGeometry(.085,.08,.085),M(0xb7bcc4));
   seat.position.y=.34;g.add(seat);
-  var reel=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.06,10),M(0x3f6f9e));
+  var reel=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.06,10),M(RL.r));
   reel.rotation.z=Math.PI/2;reel.position.set(.09,.33,0);g.add(reel);
-  var cap=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.03,8),M(0xf1e3c4));
+  var cap=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.03,8),M(RL.k));
   cap.rotation.z=Math.PI/2;cap.position.set(.135,.33,0);g.add(cap);
-  var knob=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.03),M(0xf1e3c4));
+  var knob=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.03),M(RL.k));
   knob.position.set(.15,.38,0);g.add(knob);
   // 竿身三節，越往上越細，接頭纏一圈淺色線
-  var segs=[[.38,.88,.027,.021,0x8a5a2b],[.88,1.38,.021,.015,0x96643a],[1.38,1.825,.015,.008,0xa0703f]];
+  var segs=[[.38,.88,.027,.021,RL.s[0]],[.88,1.38,.021,.015,RL.s[1]],[1.38,1.825,.015,.008,RL.s[2]]];
   segs.forEach(function(s,i){
     var b=new THREE.Mesh(new THREE.CylinderGeometry(s[3],s[2],s[1]-s[0],6),M(s[4]));
     b.position.y=(s[0]+s[1])/2;g.add(b);
     if(i<2){
-      var wrap=new THREE.Mesh(new THREE.CylinderGeometry(s[3]+.006,s[3]+.006,.05,6),M(0xe8cf9a));
+      var wrap=new THREE.Mesh(new THREE.CylinderGeometry(s[3]+.006,s[3]+.006,.05,6),M(RL.w));
       wrap.position.y=s[1];g.add(wrap);
     }
   });
@@ -2147,6 +2191,7 @@ function makeRod(opt){
     var fl=makeItemMesh('float');fl.scale.setScalar(.9);fl.position.set(0,1.04,0);g.add(fl);
     var hk=makeItemMesh('hook');hk.scale.setScalar(.6);hk.position.set(0,.82,0);g.add(hk);
   }
+  g.children.forEach(function(c){c.userData.rp=true});
   return g;
 }
 
@@ -2278,14 +2323,97 @@ rodFP.scale.setScalar(.5);
 rodFP.position.set(FP0.x,FP0.y,FP0.z);
 rodFP.rotation.set(FP0.rx,FP0.ry,FP0.rz);
 cam.add(rodFP);
+/* =========================================================
+   角色身上的裝備：升級了什麼就看得到什麼
+   背包（越升級越大、換顏色）、魚箱（背後的紅色保冷箱）、照明（手電筒 → 頭燈 → 強光頭燈）、
+   迷彩外套、軟底鞋。遊戲裡的角色和主畫面的小人共用 dressUp()
+   ========================================================= */
+function coolerMesh(g,s){
+  s=s||1;
+  var b=new THREE.Mesh(new THREE.BoxGeometry(.36*s,.24*s,.24*s),M(0xd8463c));g.add(b);
+  var lid=new THREE.Mesh(new THREE.BoxGeometry(.39*s,.06*s,.27*s),M(0xf4f1ea));lid.position.y=.14*s;g.add(lid);
+  var h=new THREE.Mesh(new THREE.BoxGeometry(.2*s,.03*s,.04*s),M(0x2b2b33));h.position.y=.19*s;g.add(h);
+  var lt=new THREE.Mesh(new THREE.BoxGeometry(.05*s,.08*s,.02*s),M(0xf4f1ea));lt.position.set(.12*s,.06*s,.125*s);g.add(lt);
+}
+var BAG_COL=[0x9a6a38,0x5f7a3a,0x3f5f8a];
+function dressUp(o){
+  (o.gear||[]).forEach(function(m){if(m.parent)m.parent.remove(m)});
+  o.gear=[];
+  if(typeof SAVE==='undefined'||!SAVE)return;
+  var bag=gl('bag'),box=gl('box'),light=gl('light');
+  function add(par,m){par.add(m);o.gear.push(m)}
+  if(bag){                       // 背包：背在背後，等級越高越大
+    var b=new THREE.Group(),c=BAG_COL[Math.min(bag,3)-1];
+    var main=new THREE.Mesh(new THREE.BoxGeometry(.44,.5,.24),M(c));b.add(main);
+    var flap=new THREE.Mesh(new THREE.BoxGeometry(.46,.18,.26),M(new THREE.Color(c).multiplyScalar(.8).getHex()));flap.position.y=.2;b.add(flap);
+    var pk=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.06),M(new THREE.Color(c).multiplyScalar(1.15).getHex()));pk.position.set(0,-.1,-.14);b.add(pk);
+    var bk=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.02),M(0xd9b44a));bk.position.set(0,.12,-.135);b.add(bk);
+    [-.14,.14].forEach(function(x){
+      var st=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.04),M(0x4a3420));st.position.set(x,.02,.16);b.add(st);
+    });
+    b.position.set(0,.36,-.36);b.scale.setScalar(1+.14*(bag-1));
+    add(o.body,b);
+  }
+  if(box){                       // 魚箱：掛在背包下面的紅色保冷箱
+    var cg=new THREE.Group();coolerMesh(cg,1+.12*(box-1));
+    cg.position.set(0,-.02,-.46);add(o.body,cg);
+  }
+  if(light===1){                 // 手電筒：夾在胸前
+    var fl=new THREE.Group();
+    var fb=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.2,8),M(0x3a3d44));fb.rotation.x=Math.PI/2;fl.add(fb);
+    var fh=new THREE.Mesh(new THREE.CylinderGeometry(.055,.04,.06,8),M(0x3a3d44));fh.rotation.x=Math.PI/2;fh.position.z=.12;fl.add(fh);
+    var fe=new THREE.Mesh(new THREE.CircleGeometry(.045,10),new THREE.MeshBasicMaterial({color:0xfff2b0}));fe.position.z=.152;fl.add(fe);
+    fl.position.set(.17,.44,.3);add(o.body,fl);
+  }else if(light>=2){            // 頭燈：額頭一圈帶子加一盞燈；強光的燈更大、是橘色
+    var hl=new THREE.Group(),big=light>=3?1.4:1;
+    var band=new THREE.Mesh(new THREE.TorusGeometry(.475,.03,4,18),M(0x2b2b33));
+    band.rotation.x=Math.PI/2;band.scale.set(1,1.04,1);band.position.y=.56;hl.add(band);
+    var lamp=new THREE.Mesh(new THREE.BoxGeometry(.17*big,.12*big,.08*big),M(light>=3?0xe8892a:0x3a3d44));lamp.position.set(0,.56,.5);hl.add(lamp);
+    var lens=new THREE.Mesh(new THREE.CircleGeometry(.045*big,10),new THREE.MeshBasicMaterial({color:0xfff2b0}));
+    lens.position.set(0,.56,.5+.042*big);hl.add(lens);
+    add(o.head,hl);
+  }
+  (o.shirts||[]).forEach(function(m){m.material.color.setHex(SAVE.gear.camo?0x5f6b3a:m.userData.c0)});
+  (o.shoes||[]).forEach(function(m){m.material.color.setHex(SAVE.gear.shoes?0x2f6f6a:m.userData.c0)});
+}
+function rememberColor(list){list.forEach(function(m){m.userData.c0=m.material.color.getHex()});return list}
+// 換魚竿外觀：只換掉魚竿本身的零件，掛在上面的手套不動
+function restyleRod(g){
+  g.children.filter(function(c){return c.userData.rp}).forEach(function(c){g.remove(c)});
+  var n=makeRod({kind:SAVE.rod});
+  n.children.slice().forEach(function(c){g.add(c)});
+}
+function refreshLook(){
+  if(typeof SAVE==='undefined'||!SAVE)return;
+  dressUp(doll.look);
+  restyleRod(rodTP);restyleRod(rodFP);
+  if(typeof MENU3D!=='undefined')MENU3D.refresh();
+}
+/* 第一人稱握竿的手：深色手套、露出指尖，照參考圖 */
+var fpHand=(function(){
+  var h=new THREE.Group(),glove=M(0x2e3138),tip=M(0xd9a273),sleeve=M(0x56607a);
+  var fist=new THREE.Mesh(new THREE.BoxGeometry(.13,.15,.12),glove);fist.position.set(0,.2,.02);h.add(fist);
+  for(var i=0;i<4;i++){
+    var f=new THREE.Mesh(new THREE.BoxGeometry(.03,.034,.05),tip);f.position.set(-.045+i*.03,.15+i*.028,.085);h.add(f);
+  }
+  var th=new THREE.Mesh(new THREE.BoxGeometry(.04,.09,.04),glove);th.position.set(-.07,.27,.05);th.rotation.z=.5;h.add(th);
+  var cuff=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.08,8),glove);cuff.position.set(.04,.1,.02);cuff.rotation.z=-.5;h.add(cuff);
+  var arm=new THREE.Mesh(new THREE.CylinderGeometry(.08,.095,.6,8),sleeve);
+  arm.position.set(.2,-.15,.04);arm.rotation.z=-.62;h.add(arm);
+  return h;
+})();
+rodFP.add(fpHand);
+
 var swayY=spring(),swayP=spring();
 
 function drawBar(){
   var b=$('bar');b.innerHTML='';
+  if(typeof renderBag==='function')setTimeout(renderBag,0);
   if(typeof fishBox!=='undefined'){
     var cap=boxCap(),bx=document.createElement('div');
     bx.className='slot boxs'+(fishBox.length>=cap?' full':'');
-    var bt=document.createElement('span');bt.textContent='魚箱';
+    var bt=document.createElement('span');bt.textContent='魚箱';bx.title='魚箱';
+    var bi=itemIcon('cooler');if(bi){var bim=document.createElement('img');bim.src=bi;bim.alt='';bx.appendChild(bim);bx.classList.add('has')}
     var bc=document.createElement('b');bc.textContent=fishBox.length+'/'+cap;
     bx.appendChild(bt);bx.appendChild(bc);b.appendChild(bx);
   }
@@ -2296,7 +2424,8 @@ function drawBar(){
     var n=document.createElement('i');n.textContent=String(i+1);
     if(s){var icu=itemIcon(s.f?'fish':s.id);if(icu){var im=document.createElement('img');im.src=icu;im.alt='';d.appendChild(im);d.classList.add('has')}}
     var t=document.createElement('span');
-    t.textContent=s?(s.f?s.f.name:ITEMS[s.id].name):'空';
+    t.textContent=s?(s.f?s.f.name:ITEMS[s.id].name):'';
+    if(s)d.title=t.textContent;
     d.appendChild(n);d.appendChild(t);
     if(s&&s.f){var cf=document.createElement('b');cf.textContent=s.f.w.toFixed(1)+'kg';d.appendChild(cf)}
     else if(s&&s.n>1){var c=document.createElement('b');c.textContent='×'+s.n;d.appendChild(c)}
@@ -2305,6 +2434,19 @@ function drawBar(){
     })})(i);
     b.appendChild(d);
   }
+}
+// 背包面板（Tab）：魚箱裡的魚、身上的東西、值多少錢
+function toggleBag(){$('bagPanel').classList.toggle('on');renderBag()}
+function renderBag(){
+  var p=$('bagPanel');if(!p.classList.contains('on'))return;
+  p.innerHTML='';
+  p.appendChild(mk('h3',null,'背包　'+inventory.length+' 格・魚箱 '+fishBox.length+'/'+boxCap()));
+  var ls=runLines();
+  if(!ls.length)p.appendChild(mk('div','sub','還沒有值錢的東西。釣到的魚和撿到的魚鉤、魚線、浮標都會列在這裡。'));
+  ls.forEach(function(l){
+    var r=mk('div','ln');r.appendChild(mk('span',null,l.n+(l.q>1?' ×'+l.q:'')));r.appendChild(mk('b',null,l.v+' 元'));p.appendChild(r);
+  });
+  p.appendChild(mk('div','sub','合計 '+runValue()+' 元。要帶回撤離點才算數，被抓就全部沒收。'));
 }
 function selectSlot(i){
   var n=inventory.length;
@@ -2342,6 +2484,8 @@ function makeItemMesh(id){
     m.rotation.x=-Math.PI/2;m.scale.z=.5;g.add(m);
     var tip=new THREE.Mesh(new THREE.ConeGeometry(.04,.11,5),M(0x8a6a2a));
     tip.position.set(.13,0,.02);tip.rotation.z=-1.3;g.add(tip);
+  }else if(id==='cooler'){
+    coolerMesh(g,.8);
   }else if(id==='can'){
     jarMesh(g);
   }else if(id==='stick'){
@@ -4247,6 +4391,7 @@ window.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
   keys[k]=true;
   if(k===' '){e.preventDefault();jumpReq=true}
+  if(k==='tab'){e.preventDefault();if(!e.repeat)toggleBag()}
   if(k.indexOf('arrow')===0)e.preventDefault();
   if(k>='1'&&k<='7')selectSlot(parseInt(k,10)-1);
   if(k==='e'&&!e.repeat&&!inEscZone())tryPickup();
@@ -4516,9 +4661,9 @@ $('stGo').addEventListener('click',function(){newRun();if(!isTouch)tryLock()});
 var LEVELS=[
   {id:'reservoir',n:'石門水庫',t:'早',ok:true,
    d:'最早的版本。三位管理員分區巡邏，六個釣客跟你搶，撤離點在西南角停車場。'},
-  {id:'beginner',n:'初階　石門水庫・新版',map:'beginner',t:'早',ok:true,
+  {id:'beginner',n:'簡單　石門水庫・新版',map:'beginner',t:'早',ok:true,
    d:'用地形編輯器重新整理過的石門水庫，樹更多、更好躲。撤離的車停在南邊圍欄外的小路盡頭。'},
-  {id:'easy',n:'簡單　翠嵐濕地國家公園',map:'easy',t:'早',ok:true,
+  {id:'easy',n:'中等　翠嵐濕地國家公園',map:'easy',t:'早',ok:true,
    d:'到處是蘆葦和灌木，很好躲。東邊有一塊禁區，走進去警戒會提早。進場處和東邊登山口都能撤離。'},
   {id:'complex',n:'微複雜　清風河釣魚保護區',map:'complex',t:'早',ok:true,
    d:'一條大河橫過整張地圖，只能走橋過河，四座瞭望台盯著河岸。撤離點有兩個：西邊停車場的車、東邊下游碼頭的船。'},
@@ -4591,6 +4736,7 @@ function sensRows(el){
 function toggleMute(){SAVE.mute=!SAVE.mute;saveGame();SFX.applyVolume();toast(SAVE.mute?'靜音':'聲音開啟')}
 var dexTab='fish';
 function renderMenu(view){
+  refreshLook();     // 買了裝備、換了魚竿，主畫面的小人馬上換上
   $('mMoney').innerHTML='';
   $('mMoney').appendChild(mk('i'));
   $('mMoney').appendChild(document.createTextNode('持有金錢 '));
@@ -4902,36 +5048,33 @@ var MENU3D=(function(){
   });
   dock.position.set(3.4,0,1.5);dock.rotation.y=-.18;S.add(dock);
 
-  // 小孩：大頭、深色頭髮、漁夫帽、白上衣黑短褲，坐在碼頭邊
+  // 小人：跟遊戲裡的角色同一個樣子（圓圓的身體、橘色頭髮、腮紅），坐在碼頭邊；身上的裝備跟著升級變
   var kid=new THREE.Group();
-  function bx(w,h,d,c,x,y,z,par){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);(par||kid).add(m);return m}
-  bx(.7,.55,.5,0xf3f1ea,0,.45,0);                 // 上衣
-  bx(.72,.22,.55,0x2b2b33,0,.12,0);               // 短褲
-  [-.18,.18].forEach(function(x){
-    bx(.26,.22,.6,0x2b2b33,x,.1,.28);             // 大腿往前
-    bx(.22,.55,.22,0xf0c8a0,x,-.2,.58);           // 小腿垂下
-    bx(.26,.18,.36,0xf6f6f6,x,-.5,.64);           // 白鞋
+  function E(c,sx,sy,sz,x,y,z,p){var m=new THREE.Mesh(sphereGeo,M(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);(p||kid).add(m);return m}
+  var up=new THREE.Group();up.position.y=.12;kid.add(up);
+  var kShirts=[E(SHIRT,.32,.4,.34,0,.3,0,up)];
+  var head=new THREE.Group();head.position.y=.57;up.add(head);
+  E(SKIN,.48,.46,.5,0,.42,0,head);
+  [-.16,.16].forEach(function(x){E(0x2a2238,.06,.09,.06,x,.46,.44,head)});
+  [-.3,.3].forEach(function(x){E(0xff9aa8,.09,.07,.04,x,.32,.4,head)});
+  var spike=new THREE.Mesh(new THREE.ConeGeometry(.06,.34,6),M(HAIR));spike.position.y=1.01;head.add(spike);
+  var kShoes=[];
+  [-.16,.16].forEach(function(x){
+    E(PANT,.13,.12,.27,x,.12,.2);                 // 大腿往前
+    E(PANT,.12,.25,.12,x,-.1,.44);                // 小腿垂在碼頭邊
+    kShoes.push(E(SHOE,.14,.11,.19,x,-.36,.5));
   });
-  var head=new THREE.Group();head.position.set(0,1.12,0);kid.add(head);
-  bx(.86,.78,.78,0xf3cfa8,0,0,0,head);
-  bx(.92,.36,.84,0x3a2a24,0,.3,-.04,head);       // 頭髮
-  bx(.92,.5,.3,0x3a2a24,0,.02,-.32,head);
-  bx(.24,.22,.08,0x3a2a24,-.22,.1,.4,head);      // 瀏海
-  bx(.2,.18,.08,0x3a2a24,.14,.12,.4,head);
-  [-.17,.17].forEach(function(x){bx(.09,.13,.03,0x2a2238,x,-.04,.4,head)});
-  var hat=new THREE.Group();hat.position.y=.42;head.add(hat);
-  var brim=new THREE.Mesh(new THREE.CylinderGeometry(.82,.86,.07,10),M(0xdcc08a));hat.add(brim);
-  var crown=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.38,10),M(0xd4b47a));crown.position.y=.2;hat.add(crown);
-  hat.rotation.x=-.12;
-  // 手臂抱著釣竿
-  var armL=bx(.2,.5,.2,0xf3f1ea,-.38,.45,.12),armR=bx(.2,.5,.2,0xf3f1ea,.38,.45,.12);
-  armL.rotation.x=armR.rotation.x=-1;
-  bx(.18,.18,.18,0xf0c8a0,-.3,.3,.42);bx(.18,.18,.18,0xf0c8a0,.3,.3,.42);
+  [-1,1].forEach(function(s){                     // 兩隻手往前握著釣竿
+    var a=E(SHIRT,.1,.1,.24,s*.26,.36,.2,up);a.rotation.y=-s*.5;kShirts.push(a);
+    E(SKIN,.12,.12,.12,s*.12,.3,.42,up);
+  });
+  var look={head:head,body:up,shirts:rememberColor(kShirts),shoes:rememberColor(kShoes)};
   var rod=makeRod();rod.scale.setScalar(1.9);
-  rod.position.set(0,.2,.42);rod.rotation.set(.8,0,0);
-  var rodPivot=new THREE.Group();rodPivot.rotation.y=-.25;rodPivot.add(rod);kid.add(rodPivot);
-  kid.position.set(6.6,1.6,1.9);kid.rotation.y=-1.2;S.add(kid);
-  kid.scale.setScalar(1.25);
+  rod.position.set(0,.3,.42);rod.rotation.set(.8,0,0);
+  var rodPivot=new THREE.Group();rodPivot.rotation.y=-.25;rodPivot.add(rod);up.add(rodPivot);
+  kid.position.set(6.6,1.14,1.9);kid.rotation.y=-1.2;S.add(kid);
+  kid.scale.setScalar(1.3);
+
   // 釣線、浮標、水波
   var bob=makeItemMesh('float');bob.scale.setScalar(2.4);S.add(bob);
   var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),
@@ -4990,7 +5133,7 @@ var MENU3D=(function(){
     });
     renderer.render(S,C);
   }
-  return{render:render};
+  return{render:render,refresh:function(){dressUp(look);restyleRod(rod)}};
 })();
 
 function showMenu(){
@@ -5246,6 +5389,8 @@ function frame(now){
 doll.setVisible(false);
 cam.position.set(-38,CONFIG.player.eyeHeight,34);
 cam.lookAt(-20,1,10);
+$('bagBtn').addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();toggleBag()});
+refreshLook();
 requestAnimationFrame(frame);
 })();
 </script>

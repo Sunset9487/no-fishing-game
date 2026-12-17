@@ -1,6 +1,6 @@
 # 禁止垂釣！（No Fishing）
 
-3D 第一人稱潛行釣魚遊戲，核心玩法是「搜打撤」：搜（釣魚、撿值錢道具）、打（用道具攻擊 AI 釣客或管理員）、撤（帶著東西逃離）。關卡有原版石門水庫，加上三張用地形編輯器畫的地圖（初階、簡單、微複雜）。
+3D 第一人稱潛行釣魚遊戲，核心玩法是「搜打撤」：搜（釣魚、撿值錢道具）、打（用道具攻擊 AI 釣客或管理員）、撤（帶著東西逃離）。關卡有原版石門水庫，加上三張用地形編輯器畫的地圖（簡單、中等、微複雜）。
 
 ## 專案鐵則
 
@@ -59,7 +59,9 @@ three.js r128（0.128.0），MIT 授權，來自 npm 官方套件。可用 `npm 
 | `player` / `collide` | 玩家狀態與碰撞 |
 | 輸入 / UI | 鍵鼠、觸控、HUD |
 | 主畫面 `LEVELS` / `renderMenu` / `drawMap` / `MENU3D` | 開始遊戲（選關）、圖鑑、更換魚竿、升級道具、探索地圖、設定、操作說明、製作名單、離開遊戲。`MENU3D` 是主畫面背景的獨立 3D 場景（湖、碼頭上釣魚的小孩），主畫面開著時 `frame()` 改畫它 |
-| 道具模型 | `makeRod`（分節木竿、藍色捲線器）、`stoneMesh`／`jarMesh`／`bananaMesh`、`noFishSign()`（木框禁止釣魚牌）。`itemIcon(id)` 用另一個小 WebGL 畫布把模型拍成物品欄圖示 |
+| 裝備外觀 `dressUp` / `refreshLook` | 升級了什麼角色身上就看得到：背包（背後，越升越大）、魚箱（紅色保冷箱）、照明（Lv1 手電筒夾胸前、Lv2 頭燈、Lv3 強光頭燈）、迷彩外套、軟底鞋。`makeDoll` 的 `D.look` 是掛點；主畫面小人用同一套。`refreshLook()` 在 `renderMenu` 和開場時呼叫，也會依 `ROD_LOOK` 換魚竿顏色（`restyleRod` 只換 `userData.rp` 的零件，第一人稱手套 `fpHand` 不動） |
+| 背包面板 | Tab 或左下角按鈕開關（`toggleBag`／`renderBag`），列出魚箱和身上值錢的東西 |
+| 道具模型 | `makeRod({kind})`（分節竿身，顏色依魚竿種類）、`stoneMesh`／`jarMesh`／`bananaMesh`、`noFishSign()`（木框禁止釣魚牌）。`itemIcon(id)` 用另一個小 WebGL 畫布把模型拍成物品欄圖示 |
 | 主迴圈 | `update()` / `frame()` |
 
 ### 關鍵設計
