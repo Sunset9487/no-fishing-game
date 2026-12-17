@@ -16,6 +16,8 @@ ROOT = pathlib.Path(__file__).parent
 MARKER = "/*__THREE__*/"
 
 DEBUG_HOOK = """requestAnimationFrame(frame);
+// 測試版一律靜音，不會吵到人；不動 SAVE.mute，免得影響正式版的存檔
+SFX.applyVolume = function(){ var m = SFX.state().master; if (m) m.gain.value = 0 };
 window.__dbg = {
   p: player,
   save: function(){ return SAVE },
@@ -40,6 +42,7 @@ window.__dbg = {
     CONFIG.camera.tpDist = dist; CONFIG.camera.tpHeight = height;
     thirdPerson = true;
   },
+  ev: function(src){ return eval(src) },   // 在遊戲內部作用域執行程式碼（只給測試用，正式版沒有）
   tick: function(){ return 1 }       // 無頭瀏覽器需要靠呼叫來推進畫面
 };
 })();"""

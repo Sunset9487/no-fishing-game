@@ -174,7 +174,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mapCv{width:100%;border-radius:14px;border:1px solid var(--line);background:#0b1624;flex:none}
 .msub{font-size:12px;opacity:.75;text-align:left;line-height:1.65;flex:none}
 .vrow{display:flex;align-items:center;gap:12px;font-size:14px;flex:none;width:min(340px,86vw);margin:8px auto 0;text-align:left}
-.vrow span{width:4em}.vrow b{width:3.2em;text-align:right;font-weight:700;color:var(--acc)}
+.vrow span{width:4em;flex:none}.vrow em{font-style:normal;font-size:12px;opacity:.65}.vrow b{width:3.2em;text-align:right;font-weight:700;color:var(--acc)}
 .vrow input{flex:1;min-width:0;accent-color:var(--acc);touch-action:pan-x}
 .row2{display:flex;gap:10px;justify-content:center;flex:none}
 .go.alt{background:rgba(255,255,255,.14);color:var(--ink)}
@@ -2663,6 +2663,8 @@ function saveGame(){try{localStorage.setItem('no-fishing-save',JSON.stringify(SA
   SAVE.dex=SAVE.dex||{};SAVE.dex.fish=SAVE.dex.fish||{};SAVE.dex.items=SAVE.dex.items||{};
   if(typeof SAVE.vol!=='number')SAVE.vol=.8;      // 音效音量
   if(typeof SAVE.amb!=='number')SAVE.amb=.5;      // 環境音音量
+  if(typeof SAVE.sens!=='number')SAVE.sens=1;     // 滑鼠靈敏度倍率（0.2～3）
+  SAVE.invY=!!SAVE.invY;                          // 上下反轉
   SAVE.explored=SAVE.explored||{};
   if(typeof SAVE.explored!=='object')SAVE.explored={};
 })();
@@ -3214,7 +3216,7 @@ function pauseGame(msg){
   if(aiming)aiming=false;
   if(FS.st==='charge')fishEnd('');
   $('pauseMsg').textContent=msg||(lockBlocked?'點下面的按鈕回到遊戲。':'點下面的按鈕回到遊戲，會重新鎖定滑鼠。');
-  $('pVol').innerHTML='';volRows($('pVol'));
+  $('pVol').innerHTML='';volRows($('pVol'));sensRows($('pVol'));
   $('pause').classList.add('on');
   if(locked&&document.exitPointerLock)document.exitPointerLock();
 }
@@ -3468,6 +3470,19 @@ function volRows(el){
     r.appendChild(mk('span',null,v[1]));r.appendChild(i);r.appendChild(b);el.appendChild(r);
   });
 }
+// 滑鼠靈敏度與上下反轉：主畫面設定頁和暫停畫面共用
+function sensRows(el){
+  var r=mk('label','vrow'),i=mk('input'),b=mk('b',null,SAVE.sens.toFixed(1)+'×');
+  i.type='range';i.min=20;i.max=300;i.step=5;i.value=Math.round(SAVE.sens*100);
+  i.oninput=function(){SAVE.sens=i.value/100;b.textContent=SAVE.sens.toFixed(1)+'×'};
+  i.onchange=saveGame;
+  r.appendChild(mk('span',null,'靈敏度'));r.appendChild(i);r.appendChild(b);el.appendChild(r);
+  var r2=mk('label','vrow'),c=mk('input');
+  c.type='checkbox';c.checked=SAVE.invY;c.style.flex='none';
+  c.onchange=function(){SAVE.invY=c.checked;saveGame()};
+  r2.appendChild(mk('span',null,'上下反轉'));r2.appendChild(c);
+  r2.appendChild(mk('em',null,'滑鼠往前推＝往下看'));el.appendChild(r2);
+}
 function toggleMute(){SAVE.mute=!SAVE.mute;saveGame();SFX.applyVolume();toast(SAVE.mute?'靜音':'聲音開啟')}
 var dexTab='fish';
 function renderMenu(view){
@@ -3485,16 +3500,20 @@ function renderMenu(view){
     body.appendChild(mbtn('更換魚竿','目前使用：'+curRod().n,null,function(){renderMenu('rods')}));
     body.appendChild(mbtn('升級道具','背包 Lv'+gl('bag')+'・魚箱 Lv'+gl('box')+'・照明 Lv'+gl('light'),null,function(){renderMenu('gear')}));
     body.appendChild(mbtn('地圖','石門水庫 已探索 '+exploredPct()+'%（只顯示去過的地方）',null,function(){renderMenu('map')}));
-    body.appendChild(mbtn('聲音設定',SAVE.mute?'目前靜音':'音效 '+pct(SAVE.vol)+'・環境音 '+pct(SAVE.amb),null,function(){renderMenu('sound')}));
+    body.appendChild(mbtn('設定',(SAVE.mute?'靜音':'音效 '+pct(SAVE.vol)+'・環境音 '+pct(SAVE.amb))+'・滑鼠靈敏度 '+SAVE.sens.toFixed(1)+'×',null,function(){renderMenu('sound')}));
     body.appendChild(mbtn('操作說明',null,null,function(){$('menu').classList.remove('on');$('start').classList.add('on')}));
     body.appendChild(mk('div','msub','出擊 '+SAVE.runs+' 次・成功撤離 '+SAVE.escapes+'・被抓 '+SAVE.busted+'・單次最高 '+SAVE.best+' 元'));
     body.appendChild(mk('div','msub','three.js 已內嵌在這個檔案裡，執行時不會連線到任何外部網站；存檔只放在這台電腦的瀏覽器裡。'));
   }
 
   else if(view==='sound'){
-    menuHead(body,'聲音設定');
+    menuHead(body,'設定');
+    body.appendChild(mk('div','msub','聲音'));
     volRows(body);
-    body.appendChild(mk('div','msub','遊戲中按 M 可以快速靜音，暫停畫面也能調音量。建議戴耳機：管理員的腳步聲有遠近和左右方向，聽得出人在哪裡。'));
+    body.appendChild(mk('div','msub','遊戲中按 M 可以快速靜音。建議戴耳機：管理員的腳步聲有遠近和左右方向，聽得出人在哪裡。'));
+    body.appendChild(mk('div','msub','滑鼠'));
+    sensRows(body);
+    body.appendChild(mk('div','msub','轉太快就調低，轉不動就調高。遊戲中按 Esc 暫停，也能直接調整，馬上生效。'));
   }
 
   else if(view==='levels'){
@@ -3700,9 +3719,9 @@ function update(dt){
   if(ax||ay){lookDelta.x+=ax*640*dt;lookDelta.y+=ay*460*dt}
 
   // 視角
-  var sens=isTouch?CONFIG.look.touchSens:CONFIG.look.sens;
+  var sens=(isTouch?CONFIG.look.touchSens:CONFIG.look.sens)*SAVE.sens;
   player.yaw-=lookDelta.x*sens;
-  player.pitch=Math.max(-CONFIG.look.pitchLimit,Math.min(CONFIG.look.pitchLimit,player.pitch-lookDelta.y*sens));
+  player.pitch=Math.max(-CONFIG.look.pitchLimit,Math.min(CONFIG.look.pitchLimit,player.pitch-lookDelta.y*sens*(SAVE.invY?-1:1)));
   var ldx=lookDelta.x,ldy=lookDelta.y;
   lookDelta.x=lookDelta.y=0;
 

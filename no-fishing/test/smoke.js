@@ -23,7 +23,8 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'debug.html');
 
   await page.goto(FILE);
   await sleep(900);
-  await page.click('#bGo');
+  await page.click('#bGo');            // 主畫面「開始遊戲」
+  await page.click('#lvReservoir');     // 選關卡：石門水庫
   await tick(10);
   await page.screenshot({ path: 'shot-start.png' });
 

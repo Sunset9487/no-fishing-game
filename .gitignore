@@ -1,0 +1,8 @@
+# 改程式前留的備份
+*.pre-*.html
+# 測試用建置（多了測試掛鉤、強制靜音）
+debug.html
+node_modules/
+# 地形編輯器先不上傳，只放在自己電腦
+terrain-editor/
+terrain-editor.pre-*.html
