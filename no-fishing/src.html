@@ -221,6 +221,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #menu .mgrid .mbtn{font-size:16px;padding:10px 12px}
 #menu .msub{color:#fff;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #menu .panel .msub{color:#6a5034;text-shadow:none}
+.mapSel{flex:none;align-self:flex-start;font:inherit;font-size:15px;font-weight:700;color:#4a3420;background:#fff6e2;
+  border:2px solid #c9a46a;border-radius:10px;padding:6px 34px 6px 12px;margin:2px 0 8px;cursor:pointer}
 #menu .mhead{color:#4b3420}
 #menu .mhead button{background:linear-gradient(#fdf4e2,#f0dcb4);color:#4b3420;box-shadow:0 3px 0 #bf9f6c}
 #menu .mtabs button{background:#efe0c0;color:#4b3420}
@@ -279,12 +281,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="card" id="wdbar"></div>
   <div class="card" id="score"></div>
   <div class="card" id="keys">
-    <kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑　<kbd>Ctrl</kbd> 蹲<br>
+    <kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑　<kbd>C</kbd> 蹲<br>
     <kbd>Space</kbd> 跳　<kbd>V</kbd> 切換視角　<kbd>K</kbd> 測試倒地<br>
-    <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 轉視角　<kbd>1</kbd>～<kbd>5</kbd> 物品欄<br>
+    <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 轉視角　滾輪 物品欄<br>
     <kbd>E</kbd> 撿起／撤離　左鍵 丟出　右鍵 瞄準<br>
-    <kbd>F</kbd> 拿釣竿時：按住蓄力拋竿、提竿、收線<br>
-    <kbd>G</kbd> 從魚箱拿魚　<kbd>L</kbd> 照明　<kbd>M</kbd> 靜音<br>
+    拿釣竿時左鍵：按住蓄力拋竿、提竿、收線<br>
+    <kbd>G</kbd> 從魚箱拿魚　<kbd>L</kbd> 照明　<kbd>Tab</kbd> 背包<br>
     <span id="lookHint"></span>
   </div>
   <div id="toast"></div>
@@ -340,29 +342,25 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div class="scr" id="start">
   <div id="startScroll">
-    <h1>禁止垂釣<small>偷偷釣魚，躲開管理員，帶著漁獲撤離</small></h1>
-    <p>這裡是石門水庫：西北是水庫本體，中南是後池堰，中間隔著大壩，周圍有槭林公園、北苑大草原、南苑生態公園、樂樹林和溪洲公園。</p>
-    <p><b>三位管理員</b>分別負責北區、東區、南區巡邏。別進他們的黃色視野，也別讓他們聽見——跑步很吵，蹲下幾乎無聲，蘆葦叢能擋視線。</p>
-    <p>釣到的魚和撿到的東西要帶回車子，<b>站在綠圈裡按住 E</b> 才算撤離換錢。被抓就全部沒收，但買過的裝備、魚竿、圖鑑和地圖都會留著。</p>
-    <p>場上散落著<b>魚鉤、魚線、浮標</b>，偶爾還有發光的<b>捲線器</b>和<b>遺落的釣竿</b>。把遺落的釣竿帶出去，就能收進你的魚竿收藏。釣到的魚會先放進<b>魚箱</b>，不佔物品欄。</p>
-    <p><b>越晚越危險：</b>前 2 分鐘沒有人巡邏，接著管理員、警犬、無人機會依序出動，大約 8 分鐘後撤離點開始倒數 60 秒關閉，沒離開就全部沒收。被發現、攻擊管理員、陷害釣客都會讓時間提早。</p>
-    <p><b>警犬</b>靠嗅覺，躲起來沒用，丟魚引開或丟東西趕走。<b>無人機</b>從空中看，躲到樹下或蘆葦裡就照不到，也能用東西打下來。</p>
-    <p>湖邊還有<b>六個釣客</b>跟你搶，每個人個性不同：老王很會釣、阿珠專撿值錢貨、小美看到管理員就躲、小傑貪心到最後才走，<b>阿虎會拿東西丟人</b>。他們舉手時趕快閃開，被石頭砸倒會掉東西。你丟了誰，誰就會記仇丟回來。用石頭砸、丟香蕉皮，或把管理員引過去，他們也會掉東西給你撿。</p>
+    <h1>禁止垂釣<small>「我只想安靜釣條魚，什麼叫隊友拿蕉皮丟我，什麼叫你把管理員引過來了？什麼叫我被抓到裝備都會被沒收還要被罰款」</small></h1>
+    <p><b>偷偷釣魚,躲開管理員,帶著漁獲撤離</b></p>
+    <p>三位管理員.......別進入他們的視線範圍,也別讓他們聽見———跑步很吵,蹲下幾乎無聲,蘆葦叢能擋視線。</p>
+    <p>釣到的魚和撿到的東西要帶走,站在綠圈裡按住E才算撤離。被抓就全沒,但買過的裝備、魚竿、圖鑑和地圖都會留著。</p>
+    <p><b>越晚越危險，沒離開就全部沒收</b></p>
     <div class="grid">
-      <i>WASD</i><span>移動　<b>Shift</b> 跑　<b>Ctrl</b> 蹲　<b>Space</b> 跳</span>
-      <i>滑鼠</i><span>轉視角，沒鎖定就按住左鍵拖曳；方向鍵也可以</span>
-      <i>F／左鍵</i><span>拿著釣竿時：按住蓄力 → 放開拋竿 → 浮標沉下再按一次提竿 → 按住收線，牠掙扎時放開</span>
-      <i>右鍵</i><span>拿著釣竿等魚時，輕拉魚竿讓魚更快上鉤</span>
-      <i>E</i><span>撿道具；在車子旁按住就是撤離</span>
-      <i>左鍵</i><span>丟出道具　<b>右鍵</b> 按住瞄準，丟得更遠</span>
-      <i>1～7</i><span>切換物品欄（滾輪也可以）</span>
-      <i>V</i><span>切換第一／第三人稱　<b>K</b> 測試倒地</span>
-      <i>L</i><span>開關照明（要先在主畫面升級照明設備；開燈比較容易被看到）</span>
-      <i>G</i><span>從魚箱拿一條最便宜的魚到手上，丟出去可以引開警犬</span>
-      <i>M</i><span>靜音</span>
+      <i>WASD</i><span>移動</span>
+      <i>Shift</i><span>跑</span>
+      <i>C</i><span>蹲下</span>
+      <i>Space</i><span>跳</span>
+      <i>左鍵</i><span>釣魚、丟出道具</span>
+      <i>右鍵</i><span>拿著釣竿等魚時,輕拉魚竿讓魚更快上鉤;拿其他道具時按住可以瞄準</span>
+      <i>E</i><span>撿道具;在車子旁按住就是撤離</span>
+      <i>滾輪</i><span>切換物品欄</span>
+      <i>L</i><span>開關照明(要先在主畫面升級照明設備;開燈比較容易被看到)</span>
+      <i>V</i><span>切換第一人稱／第三人稱</span>
+      <i>G</i><span>從魚箱拿一條最便宜的魚到手上,丟出去可以引開警犬</span>
       <i>Esc</i><span>暫停並放開滑鼠</span>
     </div>
-    <div id="note">three.js 已內嵌在這個檔案裡，執行時不會連線到任何外部網站。</div>
   </div>
   <button class="go" id="hBack">返回主畫面</button>
 </div>
@@ -580,6 +578,7 @@ var SFX=(function(){
   api.ping=function(pos){var b=bus(pos,60);for(var i=0;i<3;i++)tone(b,{f:1760,t:.09,v:.25,w:'square',at:i*.13})};
   api.crash=function(pos){var b=bus(pos,60);tone(b,{f:900,f2:90,t:.7,v:.3,w:'sawtooth'});hiss(b,{f:2500,f2:300,t:.4,v:.5,at:.6})};
   api.tick=function(){tone(bus(),{f:1000,t:.08,v:.25,w:'square'})};
+  api.bell=function(){var b=bus();tone(b,{f:1568,t:1.4,v:.22,w:'sine'});tone(b,{f:2349,t:.9,v:.1,w:'sine'});tone(b,{f:3136,t:.4,v:.05,w:'triangle'})};   // 主畫面的小鈴鐺
   api.lost=function(){chord([440,392,330],.12,.25,.13)};
   api.caught=function(){chord([392,370,349,262],.22,.5,.2,'sawtooth')};
   api.escapeOk=function(){
@@ -1587,7 +1586,8 @@ function makeMapWorld(scene,L){
     if(o.k==='escape'){api.escapes.push({x:o.x,z:o.z,r:3.4});return}
     var g=new THREE.Group();
     if(o.k==='nofish')g.add(noFishSign());else LP.PBUILD[o.k](g,o);
-    g.position.set(o.x,o.k==='bridge'||o.k==='dock'?-.3:0,o.z);       // 人走在地面高度，橋面壓低一點才不會像陷進去g.rotation.y=o.ry;g.scale.setScalar(o.s);
+    // 人走在地面高度，橋面和碼頭壓低一點才不會像陷進去
+    g.position.set(o.x,o.k==='bridge'||o.k==='dock'?-.3:0,o.z);g.rotation.y=o.ry;g.scale.setScalar(o.s);
     (FLAT[o.k]?flatG:solidG).add(g);
     switch(o.k){
       case'building':box(o,o.w,o.d);blk(o,o.w,o.d,'#'+('00000'+o.c.toString(16)).slice(-6));break;
@@ -2016,7 +2016,7 @@ function makeDoll(pal){
   D.ragInit=function(vel){
     holder.updateMatrixWorld(true);
     P=marks.map(function(m,i){
-      var w=m.getWorldPosition(new THREE.Vector3());
+      var w=m.getWorldPosition(new THREE.Vector3()).divideScalar(D.rs||1);   // rs：布娃娃空間的縮放（主畫面用）
       var f=(i>8)?.35:(i===0?1.2:1);
       return{x:w.x,y:w.y,z:w.z,
         px:w.x-vel.x*f*HS,py:w.y-2.4*HS,pz:w.z-vel.z*f*HS,r:RAD[i]};
@@ -2047,10 +2047,10 @@ function makeDoll(pal){
         var f=(d-c[2])/d*.5;
         A.x+=dx*f;A.y+=dy*f;A.z+=dz*f;B.x-=dx*f;B.y-=dy*f;B.z-=dz*f;
       });
-      P.forEach(function(p){if(p.y<p.r)p.y=p.r;clampWorld(p,p.r)});
+      P.forEach(function(p){var fl=D.floor?D.floor(p.x,p.z):0;if(p.y<fl+p.r)p.y=fl+p.r;if(!D.floor)clampWorld(p,p.r)});
     }
     P.forEach(function(p){
-      if(p.y<=p.r+.001){
+      if(p.y<=(D.floor?D.floor(p.x,p.z):0)+p.r+.001){
         var vy=p.y-p.py;
         if(vy<-.012){
           var spd=-vy/HS;
@@ -2094,6 +2094,7 @@ function makeDoll(pal){
     [7,8].forEach(function(i,k){rHand[k].position.copy(V(i));rHand[k].scale.setScalar(.12)});
     [9,10].forEach(function(i,k){rFoot[k].position.copy(V(i));rFoot[k].scale.set(.14,.12,.18)});
   };
+  D.rag=rd;D.ragHead=rHeadG;D.ragPts=function(){return P};   // 主畫面小劇場要把布娃娃搬進自己的場景、拖著走
   D.ragCenter=function(){return P.length?V(2):new THREE.Vector3()};
   D.standUp=function(){
     D.mode='anim';rd.visible=false;
@@ -2112,23 +2113,23 @@ var doll=makeDoll();
 // kind：atk＝攻擊道具（可投擲）、loot＝值錢道具（帶出去換錢）；desc 給圖鑑用
 var ITEMS={
   rod:    {name:'基礎釣竿', throwable:false, stack:1, value:0,  gear:true},
-  stone:  {name:'石頭',   throwable:true, stack:5, noise:4,  bounce:.40, value:1, kind:'atk',
+  stone:  {name:'石頭',   throwable:true, stack:5, noise:4,  bounce:.40, value:0, kind:'atk',
            desc:'砸中管理員或釣客會讓對方暈一下，釣客還會掉東西'},
   banana: {name:'香蕉皮', throwable:true, stack:5, noise:1,  bounce:.04, value:0, kind:'atk',
            desc:'落地變成陷阱。釣客被你的香蕉皮弄倒，管理員會衝過去抓他'},
-  can:    {name:'罐子',   throwable:true, stack:5, noise:11, bounce:.55, value:5, kind:'atk',
+  can:    {name:'罐子',   throwable:true, stack:5, noise:11, bounce:.55, value:0, kind:'atk',
            desc:'落地非常吵，用來把管理員引開'},
-  stick:  {name:'樹枝',   throwable:true, stack:5, noise:6,  bounce:.28, value:2, kind:'atk',
+  stick:  {name:'樹枝',   throwable:true, stack:5, noise:6,  bounce:.28, value:0, kind:'atk',
            desc:'中等聲響，也能拿來引開管理員'},
   mud:    {name:'泥巴',   throwable:true, stack:5, noise:2,  bounce:0,   value:0, kind:'atk',
            desc:'糊住管理員的視線，讓他一段時間看不遠'},
-  hook:   {name:'魚鉤',   throwable:false, stack:5, value:8,  kind:'loot', desc:'很常見的小東西，積少成多'},
-  line:   {name:'魚線',   throwable:false, stack:5, value:12, kind:'loot', desc:'很常見，一捲還值點錢'},
-  float:  {name:'浮標',   throwable:false, stack:5, value:6,  kind:'loot', desc:'很常見，紅白相間很好認'},
-  reel:   {name:'捲線器', throwable:false, stack:1, value:85, kind:'loot', rare:true, desc:'少見的高價貨，地上會發光'},
-  lostrod:{name:'遺落的釣竿', throwable:false, stack:1, value:60, kind:'loot', rare:true,
+  hook:   {name:'魚鉤',   throwable:false, stack:5, value:4,  kind:'loot', desc:'很常見的小東西，積少成多'},
+  line:   {name:'魚線',   throwable:false, stack:5, value:6,  kind:'loot', desc:'很常見，一捲還值點錢'},
+  float:  {name:'浮標',   throwable:false, stack:5, value:3,  kind:'loot', desc:'很常見，紅白相間很好認'},
+  reel:   {name:'捲線器', throwable:false, stack:1, value:40, kind:'loot', rare:true, desc:'少見的高價貨，地上會發光'},
+  lostrod:{name:'遺落的釣竿', throwable:false, stack:1, value:30, kind:'loot', rare:true,
            desc:'少見。帶著它撤離，就能把一支稀有釣竿收進你的收藏'},
-  tackle: {name:'遺失的釣組', throwable:false, stack:3, value:30, kind:'loot', desc:'別的釣客掉的整盒釣具'}
+  tackle: {name:'遺失的釣組', throwable:false, stack:3, value:15, kind:'loot', desc:'別的釣客掉的整盒釣具'}
 };
 // 場上值錢道具的出現機率（權重）：魚鉤、魚線、浮標常見，捲線器和釣竿少見
 var LOOT_TABLE=[['hook',30],['line',28],['float',30],['reel',7],['lostrod',5]];
@@ -3522,8 +3523,8 @@ function stepAnglerFish(a,dt){
       a.fs='land';a.ft=0;a.p0=b.clone();a.bob.visible=false;a.fish.visible=true;
       a.fish.children[0].material.color.setHex(a.sp.c);a.fish.children[1].material.color.setHex(a.sp.c);
       a.fish.scale.setScalar(.9+a.sp.fight*.45);
-      var v=Math.round((a.sp.v*.6+10)*(.7+Math.random()*.6)*a.def.val);
-      a.value+=v;say(a,(a.sp.v>=100?'哇！是':'釣到')+a.sp.n+'！',2.4);
+      var v=Math.round((a.sp.v*.6+4)*(.7+Math.random()*.6)*a.def.val);
+      a.value+=v;say(a,(a.sp.v>=50?'哇！是':'釣到')+a.sp.n+'！',2.4);
       addSound(a.x,.08,a.z,4,0xffffff,true);SFX.splash(b,.7);
     }
   }else if(a.fs==='land'){                            // 魚掛在竿頭甩來甩去
@@ -3848,15 +3849,15 @@ var LIGHTS=[null,
   {n:'頭燈',       range:24, ang:.5,  int:1.6},
   {n:'強光探照燈', range:34, ang:.58, int:2.0}];
 var GEAR=[
-  {id:'bag',  name:'背包',     cost:[40,80,140],
+  {id:'bag',  name:'背包',     cost:[100,200,350],
    desc:function(l){return '物品欄 '+(5+l)+' 格'}},
-  {id:'box',  name:'魚箱',     cost:[50,90,150],
+  {id:'box',  name:'魚箱',     cost:[120,220,380],
    desc:function(l){return '可裝 '+BOXCAP[l]+' 條魚，不佔物品欄；裝滿了才會放進物品欄'}},
-  {id:'light',name:'照明設備', cost:[60,110,180],
+  {id:'light',name:'照明設備', cost:[150,280,450],
    desc:function(l){return l?LIGHTS[l].n+'：照亮前方 '+LIGHTS[l].range+' 公尺。按 L 開關，開燈時比較容易被看到':'沒有照明。夜間關卡會很需要'}},
-  {id:'shoes',name:'軟底鞋',   cost:[45],
+  {id:'shoes',name:'軟底鞋',   cost:[120],
    desc:function(l){return l?'腳步聲範圍減半':'買了之後腳步聲範圍減半，更好潛行'}},
-  {id:'camo', name:'迷彩外套', cost:[80],
+  {id:'camo', name:'迷彩外套', cost:[200],
    desc:function(l){return l?'被發現的速度降低 35%':'買了之後被發現的速度降低 35%'}}
 ];
 function gl(id){return SAVE.gear[id]|0}
@@ -3866,8 +3867,8 @@ function boxCap(){return BOXCAP[gl('box')]}
 /* 魚竿：cast 拋竿距離、ten 收線張力累積（越小越不容易斷）、bite 等魚時間（越小越快上鉤）、deep 稀有魚加成 */
 var RODS={
   basic: {n:'基礎釣竿',   d:'什麼都普通的入門竿',             cast:1,    ten:1,   bite:1,   deep:0},
-  carbon:{n:'碳纖維釣竿', d:'輕又韌，拋得更遠、線比較不容易斷', cast:1.3,  ten:.8,  bite:1,   deep:.05, cost:120},
-  long:  {n:'遠投磯釣竿', d:'拋得非常遠，容易釣到深水的大魚',   cast:1.55, ten:.9,  bite:1,   deep:.12, cost:260},
+  carbon:{n:'碳纖維釣竿', d:'輕又韌，拋得更遠、線比較不容易斷', cast:1.3,  ten:.8,  bite:1,   deep:.05, cost:300},
+  long:  {n:'遠投磯釣竿', d:'拋得非常遠，容易釣到深水的大魚',   cast:1.55, ten:.9,  bite:1,   deep:.12, cost:650},
   bamboo:{n:'老竹竿',     d:'不知道誰留下的老竹竿，魚特別愛咬', cast:.9,   ten:1,   bite:.7,  deep:0,   loot:true},
   legend:{n:'傳說釣竿',   d:'傳說中的名竿，樣樣都好',           cast:1.45, ten:.7,  bite:.75, deep:.15, loot:true}
 };
@@ -4140,23 +4141,40 @@ function newRun(){
    第四階段：釣魚系統（拋竿 → 等待 → 提竿 → 收線 → 入袋）
    釣到的魚直接進物品欄，價值由第五階段的結算系統計算
    ========================================================= */
+// lv：在哪些關卡釣得到（沒寫＝每一關都有）。關卡越難，魚越值錢。v 是平均價值，實際 ×0.7～1.3
 var SPECIES=[
-  {n:'鯽魚',   c:0xb8a56a, w:[.2,.9],   v:8,   fight:.85, depth:.12},
-  {n:'吳郭魚', c:0x8a9a6a, w:[.3,1.4],  v:14,  fight:1.0, depth:.3},
-  {n:'鯉魚',   c:0x9a7b3a, w:[1,4],     v:32,  fight:1.3, depth:.5},
-  {n:'草魚',   c:0x7d8f5a, w:[1.5,5.5], v:40,  fight:1.45,depth:.68},
-  {n:'鱸魚',   c:0x5f8f86, w:[.8,3],    v:52,  fight:1.7, depth:.85},
-  {n:'錦鯉',   c:0xff6a3d, w:[2,7],     v:130, fight:2.0, depth:1}
+  {n:'鯽魚',   c:0xb8a56a, w:[.2,.9],   v:5,   fight:.85, depth:.12},
+  {n:'吳郭魚', c:0x8a9a6a, w:[.3,1.4],  v:8,   fight:1.0, depth:.3},
+  // 簡單　石門水庫：水庫的大魚
+  {n:'鯉魚',   c:0x9a7b3a, w:[1,4],     v:14,  fight:1.3, depth:.5,  lv:['beginner']},
+  {n:'草魚',   c:0x7d8f5a, w:[1.5,5.5], v:18,  fight:1.45,depth:.68, lv:['beginner']},
+  {n:'鱸魚',   c:0x5f8f86, w:[.8,3],    v:24,  fight:1.7, depth:.85, lv:['beginner']},
+  {n:'曲腰魚', c:0xc9ccd2, w:[.5,2.5],  v:30,  fight:1.8, depth:.92, lv:['beginner']},
+  {n:'錦鯉',   c:0xff6a3d, w:[2,7],     v:60,  fight:2.0, depth:1,   lv:['beginner']},
+  // 中等　翠嵐濕地：泥巴底的濕地魚
+  {n:'大肚魚', c:0x9aa08a, w:[.02,.08], v:2,   fight:.6,  depth:.05, lv:['easy']},
+  {n:'泥鰍',   c:0x8a7a52, w:[.05,.25], v:6,   fight:.9,  depth:.2,  lv:['easy']},
+  {n:'鯰魚',   c:0x4f4a3a, w:[1,5],     v:24,  fight:1.5, depth:.6,  lv:['easy']},
+  {n:'黃鱔',   c:0xb08a3a, w:[.3,1.5],  v:30,  fight:1.75,depth:.75, lv:['easy']},
+  {n:'泰國鱧', c:0x3f5a3a, w:[1.5,6],   v:48,  fight:2.1, depth:.95, lv:['easy']},
+  // 微複雜　清風河：溪流魚，最難也最值錢
+  {n:'溪哥',   c:0x8fb0c8, w:[.05,.3],  v:10,  fight:1.1, depth:.2,  lv:['complex']},
+  {n:'苦花',   c:0x6a7f8a, w:[.2,1.2],  v:34,  fight:1.7, depth:.55, lv:['complex']},
+  {n:'石賓',   c:0x7a8a6a, w:[.3,1.8],  v:40,  fight:1.85,depth:.72, lv:['complex']},
+  {n:'香魚',   c:0xd8c98a, w:[.1,.5],   v:55,  fight:1.9, depth:.86, lv:['complex']},
+  {n:'鱸鰻',   c:0x5a5a3a, w:[3,15],    v:110, fight:2.4, depth:1,   lv:['complex']}
 ];
+function speciesHere(sp){return !sp.lv||sp.lv.indexOf(CUR_LV)>=0}
 ITEMS.fish={name:'魚',throwable:true,stack:1,value:0,noise:3,bounce:.1};
 
 
 function pickSpecies(depth){
-  var ws=SPECIES.map(function(s){return Math.exp(-Math.pow(s.depth-depth,2)/.055)+.015});
+  var list=SPECIES.filter(speciesHere);       // 只會釣到這一關有的魚
+  var ws=list.map(function(s){return Math.exp(-Math.pow(s.depth-depth,2)/.055)+.015});
   var sum=0;ws.forEach(function(x){sum+=x});
   var r=Math.random()*sum;
-  for(var i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SPECIES[i]}
-  return SPECIES[0];
+  for(var i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return list[i]}
+  return list[0];
 }
 
 function bobberMesh(){
@@ -4255,7 +4273,7 @@ function rodTwitch(){
 function stepFishing(dt,spd){
   if(FS.st!=='idle'&&(!holdingRod()||caught||doll.mode==='rag')){fishEnd('');return}
   if(FS.st!=='idle'&&FS.st!=='charge'&&spd>3.4){fishEnd('跑太快，線收回來了');return}
-  var hold=!!(keys.f||touchF||mouseF);
+  var hold=!!(touchF||mouseF);
   if(FS.st==='charge'){
     FS.pw+=FS.dir*dt*1.15;
     if(FS.pw>=1){FS.pw=1;FS.dir=-1}
@@ -4343,7 +4361,7 @@ function updateFishHud(){
     bar(el,'張力',FS.ten,FS.ten>.75?'var(--warn)':'var(--acc)');
     bar(el,'收線',FS.prog,'var(--good)');
     var n=document.createElement('div');n.className='sub';
-    n.textContent=(keys.f||touchF||mouseF)?'收線中⋯張力滿了線會斷':'放鬆中，等牠累了再收';
+    n.textContent=(touchF||mouseF)?'收線中⋯張力滿了線會斷':'放鬆中，等牠累了再收';
     el.appendChild(n);
   }
 }
@@ -4393,19 +4411,14 @@ window.addEventListener('keydown',function(e){
   if(k===' '){e.preventDefault();jumpReq=true}
   if(k==='tab'){e.preventDefault();if(!e.repeat)toggleBag()}
   if(k.indexOf('arrow')===0)e.preventDefault();
-  if(k>='1'&&k<='7')selectSlot(parseInt(k,10)-1);
   if(k==='e'&&!e.repeat&&!inEscZone())tryPickup();
-  if(k==='f'&&!e.repeat)fPress();
   if(k==='v'&&!e.repeat)setView(!thirdPerson);
   if(k==='k'&&!e.repeat)knockDown();
   if(k==='l'&&!e.repeat)setLight(!lightOn);
-  if(k==='m'&&!e.repeat)toggleMute();
   if(k==='g'&&!e.repeat&&doll.mode!=='rag')takeFish();
-  if(k==='control')e.preventDefault();
 });
 window.addEventListener('keyup',function(e){
   var k=e.key.toLowerCase();keys[k]=false;
-  if(k==='f')fRelease();
 });
 window.addEventListener('blur',function(){keys={}});
 
@@ -4659,13 +4672,11 @@ $('stGo').addEventListener('click',function(){newRun();if(!isTouch)tryLock()});
    主畫面：開始遊戲、圖鑑、更換魚竿、升級道具、地圖
    ========================================================= */
 var LEVELS=[
-  {id:'reservoir',n:'石門水庫',t:'早',ok:true,
-   d:'最早的版本。三位管理員分區巡邏，六個釣客跟你搶，撤離點在西南角停車場。'},
-  {id:'beginner',n:'簡單　石門水庫・新版',map:'beginner',t:'早',ok:true,
-   d:'用地形編輯器重新整理過的石門水庫，樹更多、更好躲。撤離的車停在南邊圍欄外的小路盡頭。'},
-  {id:'easy',n:'中等　翠嵐濕地國家公園',map:'easy',t:'早',ok:true,
+  {id:'beginner',n:'簡單　水庫',map:'beginner',t:'早',ok:true,
+   d:'西北是水庫本體，中南是後池堰，中間隔著大壩。樹多好躲，撤離的車停在南邊圍欄外的小路盡頭。'},
+  {id:'easy',n:'中等　濕地',map:'easy',t:'早',ok:true,
    d:'到處是蘆葦和灌木，很好躲。東邊有一塊禁區，走進去警戒會提早。進場處和東邊登山口都能撤離。'},
-  {id:'complex',n:'微複雜　清風河釣魚保護區',map:'complex',t:'早',ok:true,
+  {id:'complex',n:'微複雜　河流',map:'complex',t:'早',ok:true,
    d:'一條大河橫過整張地圖，只能走橋過河，四座瞭望台盯著河岸。撤離點有兩個：西邊停車場的車、東邊下游碼頭的船。'},
   {id:'pond',  n:'私人魚塘',t:'早／晚',ok:false,d:'地方小、魚很多，老闆很兇。'},
   {id:'harbor',n:'港口',    t:'早',   ok:false,d:'碼頭與漁船之間，坐船撤離。'}
@@ -4712,10 +4723,14 @@ function rodStats(r){
   return a.length?a.join('、'):'沒有加成';
 }
 function volRows(el){
+  var mr=mk('label','vrow'),mc=mk('input');
+  mc.type='checkbox';mc.checked=!!SAVE.mute;mc.style.flex='none';
+  mc.onchange=function(){SAVE.mute=mc.checked;saveGame();SFX.applyVolume()};
+  mr.appendChild(mk('span',null,'靜音'));mr.appendChild(mc);el.appendChild(mr);
   [['vol','音效'],['amb','環境音']].forEach(function(v){
     var r=mk('label','vrow'),i=mk('input'),b=mk('b',null,pct(SAVE[v[0]]));
     i.type='range';i.min=0;i.max=100;i.value=Math.round(SAVE[v[0]]*100);
-    i.oninput=function(){SAVE[v[0]]=i.value/100;b.textContent=i.value+'%';SAVE.mute=false;SFX.applyVolume()};
+    i.oninput=function(){SAVE[v[0]]=i.value/100;b.textContent=i.value+'%';SAVE.mute=false;mc.checked=false;SFX.applyVolume()};
     i.onchange=function(){saveGame();if(v[0]==='vol')SFX.pickup(false,true)};
     r.appendChild(mk('span',null,v[1]));r.appendChild(i);r.appendChild(b);el.appendChild(r);
   });
@@ -4792,7 +4807,7 @@ function renderMenu(view){
     menuHead(body,'設定');
     body.appendChild(mk('div','msub','聲音'));
     volRows(body);
-    body.appendChild(mk('div','msub','遊戲中按 M 可以快速靜音。建議戴耳機：管理員的腳步聲有遠近和左右方向，聽得出人在哪裡。'));
+    body.appendChild(mk('div','msub','建議戴耳機：管理員的腳步聲有遠近和左右方向，聽得出人在哪裡。'));
     body.appendChild(mk('div','msub','滑鼠'));
     sensRows(body);
     body.appendChild(mk('div','msub','轉太快就調低，轉不動就調高。遊戲中按 Esc 暫停，也能直接調整，馬上生效。'));
@@ -4800,11 +4815,10 @@ function renderMenu(view){
 
   else if(view==='levels'){
     menuHead(body,'選擇關卡');
-    LEVELS.forEach(function(L){
+    LEVELS.forEach(function(L,i){
       var b=mbtn(L.n+'（'+L.t+'）',L.d+(L.ok?'':'　下一批開放'),L.ok?'go2':null,
         L.ok?function(){startRun(L.id)}:null,L.ok?'出發':'未開放');
-      if(L.id==='reservoir')b.id='lvReservoir';
-      else b.id='lv_'+L.id;
+      b.id=i?'lv_'+L.id:'lvReservoir';     // 第一關（石門水庫）沿用舊的 id，冒煙測試會點它
       if(L.ok&&L.map&&!MAPDATA[L.map]){b.disabled=true;b.lastChild.textContent='地圖檔讀取失敗'}
       body.appendChild(b);
     });
@@ -4869,7 +4883,8 @@ function renderMenu(view){
         sw.style.background=r?'#'+('00000'+sp.c.toString(16)).slice(-6):'#555';
         t.appendChild(sw);t.appendChild(document.createTextNode(r?sp.n:'？？？'));c.appendChild(t);
         var depth=sp.depth<.35?'淺水':(sp.depth<.75?'中層':'深水');
-        c.appendChild(mk('div',null,'棲息：'+depth));
+        var where=sp.lv?sp.lv.map(function(id){var n='';LEVELS.forEach(function(L){if(L.id===id)n=L.n.replace(/^\S+\s+/,'')});return n}).join('、'):'每一關';
+        c.appendChild(mk('div',null,'出沒：'+where+'・'+depth));
         if(r){
           c.appendChild(mk('div',null,'釣到 '+r.n+' 條・最重 '+r.w.toFixed(1)+' kg'));
           c.appendChild(mk('div',null,'價值約 '+Math.round(sp.v*.7)+'～'+Math.round(sp.v*1.3)+' 元'));
@@ -4890,10 +4905,23 @@ function renderMenu(view){
   }
 
   else if(view==='map'){
-    menuHead(body,'地圖：'+LV.n);
-    var cv=mk('canvas');cv.id='mapCv';body.appendChild(cv);
-    drawMap(cv);
-    body.appendChild(mk('div','msub','已探索 '+exploredPct()+'%。黑色是還沒去過的地方，在關卡裡走過附近就會點亮。被抓也會保留探索進度。'));
+    // 有幾個關卡就有幾張地圖：用下拉選單切換，每張各自記探索進度
+    menuHead(body,'地圖');
+    var sel=mk('select','mapSel');
+    LEVELS.filter(function(L){return L.ok}).forEach(function(L){
+      var op=mk('option',null,L.n);op.value=L.id;sel.appendChild(op);
+    });
+    sel.value=CUR_LV;
+    var cv=mk('canvas');cv.id='mapCv';
+    var note=mk('div','msub','');
+    body.appendChild(sel);body.appendChild(cv);body.appendChild(note);
+    var showMap=function(id){
+      if(!setLevel(id)){note.textContent='地圖載入中⋯';setTimeout(function(){if(sel.value===id)showMap(id)},150);return}
+      drawMap(cv);
+      note.textContent='已探索 '+exploredPct()+'%。黑色是還沒去過的地方，在關卡裡走過附近就會點亮。被抓也會保留探索進度。';
+    };
+    sel.onchange=function(){showMap(sel.value)};
+    showMap(sel.value);
   }
 }
 function dexItemIds(){
@@ -5048,32 +5076,6 @@ var MENU3D=(function(){
   });
   dock.position.set(3.4,0,1.5);dock.rotation.y=-.18;S.add(dock);
 
-  // 小人：跟遊戲裡的角色同一個樣子（圓圓的身體、橘色頭髮、腮紅），坐在碼頭邊；身上的裝備跟著升級變
-  var kid=new THREE.Group();
-  function E(c,sx,sy,sz,x,y,z,p){var m=new THREE.Mesh(sphereGeo,M(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);(p||kid).add(m);return m}
-  var up=new THREE.Group();up.position.y=.12;kid.add(up);
-  var kShirts=[E(SHIRT,.32,.4,.34,0,.3,0,up)];
-  var head=new THREE.Group();head.position.y=.57;up.add(head);
-  E(SKIN,.48,.46,.5,0,.42,0,head);
-  [-.16,.16].forEach(function(x){E(0x2a2238,.06,.09,.06,x,.46,.44,head)});
-  [-.3,.3].forEach(function(x){E(0xff9aa8,.09,.07,.04,x,.32,.4,head)});
-  var spike=new THREE.Mesh(new THREE.ConeGeometry(.06,.34,6),M(HAIR));spike.position.y=1.01;head.add(spike);
-  var kShoes=[];
-  [-.16,.16].forEach(function(x){
-    E(PANT,.13,.12,.27,x,.12,.2);                 // 大腿往前
-    E(PANT,.12,.25,.12,x,-.1,.44);                // 小腿垂在碼頭邊
-    kShoes.push(E(SHOE,.14,.11,.19,x,-.36,.5));
-  });
-  [-1,1].forEach(function(s){                     // 兩隻手往前握著釣竿
-    var a=E(SHIRT,.1,.1,.24,s*.26,.36,.2,up);a.rotation.y=-s*.5;kShirts.push(a);
-    E(SKIN,.12,.12,.12,s*.12,.3,.42,up);
-  });
-  var look={head:head,body:up,shirts:rememberColor(kShirts),shoes:rememberColor(kShoes)};
-  var rod=makeRod();rod.scale.setScalar(1.9);
-  rod.position.set(0,.3,.42);rod.rotation.set(.8,0,0);
-  var rodPivot=new THREE.Group();rodPivot.rotation.y=-.25;rodPivot.add(rod);up.add(rodPivot);
-  kid.position.set(6.6,1.14,1.9);kid.rotation.y=-1.2;S.add(kid);
-  kid.scale.setScalar(1.3);
 
   // 釣線、浮標、水波
   var bob=makeItemMesh('float');bob.scale.setScalar(2.4);S.add(bob);
@@ -5086,10 +5088,298 @@ var MENU3D=(function(){
   var bobAt=new THREE.Vector3(.6,.22,5.4);
 
   // 碼頭上的道具：罐子、香蕉皮、石頭，還有禁止釣魚的牌子
-  var jar=makeItemMesh('can');jar.scale.setScalar(5);add(jar,7.7,1.45,.5);
-  var peel=makeItemMesh('banana');peel.scale.setScalar(3.6);add(peel,5.0,1.12,3.0);
   var stone=makeItemMesh('stone');stone.scale.setScalar(5);add(stone,9.9,1.5,.9);
   var sign=noFishSign();sign.scale.setScalar(2.2);sign.position.set(11.2,.2,2.2);sign.rotation.y=-.45;S.add(sign);
+  /* ---------- 主畫面的小劇場 ----------
+     平常：小人站在碼頭邊釣魚，會東張西望、打瞌睡；點他會用力拉竿，點牌子會心虛。
+     待一陣子：管理員從後面走過來 → 小人回頭看到、嚇得原地跳一下、趕快跑走 →
+     另一個釣客跑來佔位子釣魚 → 管理員回來抓到他，他癱在地上被拖走 → 主角若無其事地走回來 */
+  function bubbleTex(txt,big){
+    var font=(big?'900 88px':'800 44px')+' "Microsoft JhengHei","PingFang TC",sans-serif';
+    var g0=document.createElement('canvas').getContext('2d');g0.font=font;
+    var tw=g0.measureText(txt).width,H=big?150:128,W=Math.ceil(big?tw+40:Math.max(120,tw+64));
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var g=cv.getContext('2d');g.font=font;
+    if(!big){                                     // 圓角框＋往下的小尾巴，寬度跟著字
+      var r=24,x0=4,x1=W-4,y0=4,y1=H-30,mx=W/2;
+      g.fillStyle='rgba(255,255,255,.96)';g.strokeStyle='#3a2a1a';g.lineWidth=5;
+      g.beginPath();g.moveTo(x0+r,y0);g.arcTo(x1,y0,x1,y1,r);g.arcTo(x1,y1,x0,y1,r);
+      g.lineTo(mx+12,y1);g.lineTo(mx-6,H-4);g.lineTo(mx-10,y1);
+      g.arcTo(x0,y1,x0,y0,r);g.arcTo(x0,y0,x1,y0,r);g.closePath();g.fill();g.stroke();
+    }
+    g.fillStyle=big?'#ffffff':'#3a2a1a';g.textAlign='center';g.textBaseline='middle';
+    if(big){g.strokeStyle='#2a4a6a';g.lineWidth=10;g.strokeText(txt,W/2,H/2)}
+    g.fillText(txt,W/2,big?H/2:(H-30)/2+3);
+    var tx=new THREE.CanvasTexture(cv);tx.minFilter=THREE.LinearFilter;tx.userData={a:W/H};return tx;
+  }
+  var bubbles=[],hw=new THREE.Vector3();
+  function headPos(h){h.updateMatrixWorld(true);hw.set(0,.5,0);h.localToWorld(hw);return hw}
+  function say(txt,life,opt){
+    opt=opt||{};var who=opt.who||kd.look.head;
+    bubbles.forEach(function(b){if(!b.z&&b.who===who)b.life=Math.min(b.life,.25)});
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(txt,opt.z),transparent:true,depthTest:false}));
+    var hh=opt.z?.34:1.05,tex=sp.material.map;sp.scale.set(hh*tex.userData.a,hh,1);sp.renderOrder=5;S.add(sp);
+    bubbles.push({sp:sp,life:life||2.4,age:0,z:opt.z,dx:opt.dx||0,who:who});
+  }
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function gy(x){return x<8.1?.98:.4}            // 碼頭比岸邊高一點
+  // 一個會走路的角色：外層管位置和面向，lie 管倒地，裡面是遊戲裡的角色模型
+  function actor(pal,withRod){
+    var o={outer:new THREE.Group(),lie:new THREE.Group(),d:makeDoll(pal),spd:0,run:0,air:false};
+    o.outer.add(o.lie);o.lie.add(o.d.group);o.outer.scale.setScalar(1.45);S.add(o.outer);
+    if(withRod){o.rod=makeRod();o.rod.scale.setScalar(1.05);o.rod.rotation.set(1.85,0,-.1);o.rod.position.set(0,-.03,.03);
+      o.d.hand.add(o.rod);o.d.holdPose=1}
+    return o;
+  }
+  function angDiff(a,b){return Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI)}
+  function place(o,x,z,yaw){o.by=gy(x);o.outer.position.set(x,o.by,z);if(yaw!=null)o.outer.rotation.y=yaw}
+  function walk(o,tx,tz,v,dt){                    // 走向目標，回傳剩下的距離
+    var p=o.outer.position,dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz);
+    if(l<.05){o.spd=0;return 0}
+    var s=Math.min(l,v*dt);p.x+=dx/l*s;p.z+=dz/l*s;o.by+=(gy(p.x)-o.by)*Math.min(1,dt*12);p.y=o.by;
+    var want=Math.atan2(dx,dz),cur=o.outer.rotation.y,df=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
+    o.outer.rotation.y=cur+df*Math.min(1,dt*10);
+    o.spd=v;o.run=v>3?1:0;return l-s;
+  }
+  function turnTo(o,yaw,dt){var cur=o.outer.rotation.y,df=((yaw-cur+Math.PI*3)%(Math.PI*2))-Math.PI;o.outer.rotation.y=cur+df*Math.min(1,dt*6)}
+
+  var kidA=actor(null,true);var kd=kidA.d,rod=kidA.rod,kid=kidA.outer;
+  var look=kd.look;
+  var HOME={x:6.4,z:1.9,yaw:-1.2};
+  place(kidA,HOME.x,HOME.z,HOME.yaw);
+  var guard=actor({shirt:0xb89c62,pant:0x5b6142,shoe:0x3a2a1e,skin:0xf0c49a,ranger:0xc8a466},false);guard.outer.visible=false;
+  var npc=actor({shirt:0x4a7fc8,pant:0x6a5238,hair:0x3a2a1a,shoe:0x2a2a30,cap:0xe0533a},true);npc.outer.visible=false;
+  var OUT=[[9.6,3.6],[14,9],[25,15]];
+
+  var act='',actT=0,actLen=0,nextAct=5,zT=0,yank=0,hopY=0,hopV=0,spin=0,clicks=0,clickT=0,catchO=null,signWob=0,lookDir=1;
+  var hy=0,hx=0;
+  function hop(v){if(hopY<=.001){hopV=v||3.2}}
+  var CATCH=[['fish','釣到了！今天加菜！'],['fish','好大一條！'],['can','……是罐子'],['stick','……樹枝'],
+             ['banana','誰把香蕉皮丟進湖裡！'],['fish','耶！']];
+  function doCatch(){
+    if(catchO)return;
+    var c=pick(CATCH);
+    var m=makeItemMesh(c[0]);m.scale.setScalar(c[0]==='fish'?4:3.4);S.add(m);
+    catchO={m:m,t:0,kind:c[0],txt:c[1],from:bob.position.clone(),to:new THREE.Vector3(5.2,1.12,1.0)};
+    yank=1;act='';hop(2.4);
+  }
+
+  // 小鈴鐺：點越多下管理員越快出現，點太多下主角會抱怨
+  var bellStand=new THREE.Group(),bellG=new THREE.Group(),wood=M(0x7a5232);
+  [-.32,.32].forEach(function(x){var p=new THREE.Mesh(new THREE.BoxGeometry(.09,1.3,.09),wood);p.position.set(x,.65,0);bellStand.add(p)});
+  var bar=new THREE.Mesh(new THREE.BoxGeometry(.8,.09,.09),wood);bar.position.y=1.3;bellStand.add(bar);
+  bellG.position.y=1.26;bellStand.add(bellG);
+  var bellPts=[[0,0],[.05,0],[.1,-.05],[.13,-.16],[.17,-.3],[.2,-.36],[.21,-.4],[0,-.4]].map(function(q){return new THREE.Vector2(q[0],q[1])});
+  var bellMesh=new THREE.Mesh(new THREE.LatheGeometry(bellPts,12),new THREE.MeshPhongMaterial({color:0xe8b83a,shininess:80,specular:0xfff2b0,flatShading:true,side:THREE.DoubleSide}));
+  bellG.add(bellMesh);
+  var clap=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M(0x6a4a1a));clap.position.y=-.38;bellG.add(clap);
+  bellStand.position.set(4.4,.98,.45);bellStand.rotation.y=-.18;bellStand.scale.setScalar(1.25);S.add(bellStand);
+  var bellSwing=0,bellHits=0,bellT=0,bellNag=0;
+  function ringBell(){
+    bellSwing=1;SFX.bell();say('叮！',1,{who:bellG,z:true});
+    if(ev)return;
+    evWait=Math.max(0,evWait-4);                  // 每敲一下，管理員早 4 秒出現
+    bellHits++;bellT=1.8;
+    if(bellHits>=3&&bellNag<=0){bellNag=3;say(pick(['不要再敲了啦！','太大聲會引來管理員的！','噓——別敲了！']),2.2)}
+    if(evWait<=0){act='';if(catchO){S.remove(catchO.m);catchO=null}}
+  }
+  function stepBell(dt){
+    bellSwing=Math.max(0,bellSwing-dt*.8);
+    bellG.rotation.z=Math.sin(bellSwing*22)*bellSwing*.6;
+    bellT-=dt;if(bellT<=0)bellHits=0;bellNag-=dt;
+  }
+
+  // ----- 劇情（大家都從右前方草地同一個入口進出，不穿過樹林） -----
+  var ev=null,evWait=15;                          // 主畫面待 15 秒後第一次上演（敲鈴鐺可以更快）
+  var IN=[OUT[2],OUT[1],OUT[0],[HOME.x,HOME.z]];  // 從入口走到碼頭的路
+  function follow(o,path,k,v,dt){                 // 沿著路走，回傳走到第幾點
+    if(k>=path.length)return k;
+    if(walk(o,path[k][0],path[k][1],v,dt)<=0)k++;
+    return k;
+  }
+  function fisher(){                              // 現在誰在碼頭上釣魚（釣線接在誰的竿子上）
+    if(!ev)return kidA;
+    if(ev.ph==='come'||ev.ph==='notice')return kidA;
+    if(ev.ph==='npcFish'||ev.ph==='guard2')return npc;
+    return null;
+  }
+  var RS=1.45,ragSpace=new THREE.Group();ragSpace.scale.setScalar(RS);S.add(ragSpace);   // 布娃娃用的空間，跟角色一樣大
+  npc.d.rs=RS;npc.d.floor=function(x){return gy(x*RS)/RS};ragSpace.add(npc.d.rag);
+  function resetNpc(){
+    if(npc.d.mode==='rag')npc.d.standUp();
+    npc.rod.visible=true;npc.outer.visible=false;
+  }
+  function stepStory(dt){
+    if(!ev){
+      if(act||catchO)return;
+      evWait-=dt;
+      if(evWait<=0){ev={ph:'come',t:0,k:0};guard.outer.visible=true;place(guard,IN[0][0],IN[0][1],0)}
+      return;
+    }
+    ev.t+=dt;var kp=kid.position,gp=guard.outer.position,np=npc.outer.position;
+    if(ev.ph==='come'){                           // 管理員從草地那邊走過來
+      if(ev.k<IN.length-1)ev.k=follow(guard,IN,ev.k,1.7,dt);
+      else walk(guard,kp.x+1.2,kp.z+.6,1.5,dt);
+      if(Math.hypot(gp.x-kp.x,gp.z-kp.z)<4.4){ev={ph:'notice',t:0};say('！',1.1);hop(3.6)}
+    }else if(ev.ph==='notice'){                   // 回頭看到、原地跳一下
+      if(ev.t>.25&&!ev.s){ev.s=1;say('糟糕！',1)}
+      if(ev.t>1){
+        // 從管理員旁邊繞過去：先閃到他側邊，再沿入口跑出去
+        var ax=gp.x-kp.x,az=gp.z-kp.z,al=Math.hypot(ax,az)||1;
+        ev={ph:'flee',t:0,k:0,path:[[gp.x-az/al*2.2,gp.z+ax/al*2.2],OUT[1],OUT[2]]};
+        say('閃人！',1.2);say('喂！站住！',1.6,{who:guard.d.look.head});
+      }
+    }else if(ev.ph==='flee'){                     // 小人跑走，管理員轉身追幾步
+      ev.k=follow(kidA,ev.path,ev.k,5.4,dt);
+      if(ev.k>=ev.path.length)kid.visible=false;
+      if(ev.t>.6&&ev.t<2.2)walk(guard,kp.x,kp.z,3,dt);
+      else if(ev.t>=2.2)turnTo(guard,Math.atan2(OUT[2][0]-gp.x,OUT[2][1]-gp.z),dt);
+      if(!kid.visible&&ev.t>3){ev={ph:'gleave',t:0,k:0,path:nearestOut(gp)};say('跑得真快……',1.8,{who:guard.d.look.head})}
+    }else if(ev.ph==='gleave'){                   // 管理員從入口離開
+      if(ev.t>1.4){ev.k=follow(guard,ev.path,ev.k,1.8,dt);
+        if(ev.k>=ev.path.length){guard.outer.visible=false;ev={ph:'npcIn',t:0,k:0};
+          resetNpc();npc.outer.visible=true;place(npc,IN[0][0],IN[0][1],0)}}
+    }else if(ev.ph==='npcIn'){                    // 另一個釣客跑來佔位子
+      if(ev.k<IN.length)ev.k=follow(npc,IN,ev.k,4.2,dt);
+      else{turnTo(npc,HOME.yaw,dt);if(!ev.s){ev.s=1;say(pick(['沒人？這位子我的了！','嘿嘿，好位子']),2.2,{who:npc.d.look.head})}
+        if(ev.t>2&&angDiff(npc.outer.rotation.y,HOME.yaw)<.1)ev={ph:'npcFish',t:0}}
+    }else if(ev.ph==='npcFish'){                  // 他開心地釣魚，沒注意後面
+      if(ev.t>1.2&&!ev.s){ev.s=1;say('♪',1.6,{who:npc.d.look.head})}
+      if(ev.t>2.5){ev={ph:'guard2',t:0,k:0};guard.outer.visible=true;place(guard,IN[0][0],IN[0][1],0)}
+    }else if(ev.ph==='guard2'){                   // 管理員走過來，最後躡手躡腳
+      if(ev.k<IN.length-1)ev.k=follow(guard,IN,ev.k,2.2,dt);
+      else walk(guard,np.x+.9,np.z+.5,1.3,dt);
+      if(Math.hypot(gp.x-np.x,gp.z-np.z)<1.3){
+        ev={ph:'caught',t:0};
+        say('抓到了！',1.6,{who:guard.d.look.head});
+        // 跟遊戲裡被抓一樣：沿管理員衝過來的方向變成布娃娃倒下，竿子不見
+        var dx=np.x-gp.x,dz=np.z-gp.z,dl=Math.hypot(dx,dz)||1;
+        npc.rod.visible=false;npc.d.ragInit(new THREE.Vector3(dx/dl*2.4,0,dz/dl*2.4));   // 力道小一點，才會倒在碼頭上
+        say('哇啊！',1.4,{who:npc.d.ragHead});
+      }
+    }else if(ev.ph==='caught'){                   // 癱在地上抖兩下
+      npc.d.ragUpdate(dt);turnTo(guard,Math.atan2(np.x-gp.x,np.z-gp.z),dt);
+      if(ev.t>2){ev={ph:'drag',t:0,k:0,path:nearestOut(gp)};say('跟我去管理處！',2,{who:guard.d.look.head})}
+    }else if(ev.ph==='drag'){                     // 管理員抓著他的腳拖走
+      ev.k=follow(guard,ev.path,ev.k,1.4,dt);
+      var yw=guard.outer.rotation.y,P=npc.d.ragPts();
+      var hx2=(gp.x-Math.sin(yw)*.7)/RS,hz2=(gp.z-Math.cos(yw)*.7)/RS,hy2=(gp.y+.55)/RS;
+      [9,10].forEach(function(i,j){var p=P[i];p.x=hx2+(j?.12:-.12)*Math.cos(yw);p.z=hz2-(j?.12:-.12)*Math.sin(yw);p.y=hy2;p.px=p.x;p.py=p.y;p.pz=p.z});
+      npc.d.ragUpdate(dt);
+      if(ev.k>=ev.path.length){guard.outer.visible=false;resetNpc();
+        ev={ph:'back',t:0,k:0};kid.visible=true;place(kidA,IN[0][0],IN[0][1],0)}
+    }else if(ev.ph==='back'){                     // 主角若無其事地走回來
+      if(ev.k<IN.length)ev.k=follow(kidA,IN,ev.k,2.6,dt);
+      else{turnTo(kidA,HOME.yaw,dt);
+        if(!ev.s){ev.s=1;say(pick(['走了嗎？……走了吧','好險好險','繼續釣！']),2.2)}
+        if(ev.t>2.5&&angDiff(kid.rotation.y,HOME.yaw)<.08){kid.rotation.y=HOME.yaw;ev=null;evWait=30+Math.random()*15}}
+    }
+  }
+  function nearestOut(p){                         // 從目前位置接上出口的路
+    var b=0,bd=1e9;for(var i=0;i<OUT.length;i++){var d=Math.hypot(OUT[i][0]-p.x,OUT[i][1]-p.z);if(d<bd){bd=d;b=i}}
+    return OUT.slice(b);
+  }
+
+  function pickAct(){
+    act=pick(['look','doze','look','stretch']);actT=0;lookDir=Math.random()<.5?-1:1;
+    actLen=act==='doze'?6:3;
+  }
+  function animate(dt){
+    stepBell(dt);stepStory(dt);
+    var idle=!ev;
+    if(idle){
+      if(act){actT+=dt;if(actT>=actLen)act=''}
+      else if(!catchO){nextAct-=dt;if(nextAct<=0){pickAct();nextAct=5+Math.random()*5}}
+    }else act='';
+    var p=act?actT/actLen:0,thx=0,thy=0;
+    if(act==='look')thy=lookDir*.9*Math.sin(Math.min(1,p*1.6)*Math.PI);
+    if(act==='doze'){
+      thx=p<.85?Math.min(.55,p*1.1)+Math.sin(t*1.5)*.04:-.25;
+      zT-=dt;if(p<.8&&zT<=0){zT=.9;say('Z',2.2,{z:true,dx:.4})}
+      if(p>=.85&&actT-dt<actLen*.85){say('！',1.2);hop(2.6)}
+    }
+    if(ev&&ev.ph==='notice'){                     // 轉頭看管理員
+      var gp2=guard.outer.position,rel=Math.atan2(gp2.x-kid.position.x,gp2.z-kid.position.z)-kid.rotation.y;
+      rel=((rel+Math.PI*3)%(Math.PI*2))-Math.PI;thy=Math.max(-1.5,Math.min(1.5,rel));
+    }
+    if(yank>0)thx=-.3;
+    hy+=(thy-hy)*Math.min(1,dt*6);
+    hx+=(thx-hx)*Math.min(1,dt*(act==='doze'&&p>=.85?18:2.5));
+    // 拉竿：右手往上抬；伸懶腰：雙手舉高
+    yank=Math.max(0,yank-dt*.9);
+    kd.armX=yank>0?-.85-Math.sin(Math.min(1,yank*1.4)*Math.PI*.5)*1.4:(act==='stretch'?-2.6*Math.sin(p*Math.PI):null);
+    kd.leftX=act==='stretch'?-2.6*Math.sin(p*Math.PI):null;
+    if(act==='stretch'&&p>.3&&p<.35&&!kidA.yawn){kidA.yawn=1;say('呼啊～',1.4)}
+    if(act!=='stretch')kidA.yawn=0;
+    // 跳
+    hopV-=14*dt;hopY=Math.max(0,hopY+hopV*dt);if(hopY===0&&hopV<0)hopV=0;
+    // 更新三個角色的動作
+    kd.update(dt,kidA.spd,kidA.run,false,hopY>0);
+    kid.position.y=kidA.by+hopY;
+    if(idle){kidA.spd=0;if(spin>0){spin=Math.max(0,spin-dt*2.2);kid.rotation.y=HOME.yaw+(1-spin)*Math.PI*2}else kid.rotation.y=HOME.yaw}
+    look.head.rotation.set(hx,hy,0);   // 頭的內層群組角色動畫不會重設，要直接指定，用 += 會越轉越多
+    if(guard.outer.visible)guard.d.update(dt,guard.spd,guard.run,false,false);
+    if(npc.outer.visible&&npc.d.mode!=='rag')npc.d.update(dt,npc.spd,npc.run,false,false);
+    kidA.spd=guard.spd=npc.spd=0;                 // 下一幀 walk() 會再設
+    clickT-=dt;if(clickT<=0)clicks=0;
+    // 釣上來的東西：從浮標飛出一道弧線落在碼頭上，彈幾下後縮小消失
+    if(catchO){
+      var o=catchO;o.t+=dt;
+      if(o.t<.9){
+        var k=o.t/.9;o.m.position.lerpVectors(o.from,o.to,k);o.m.position.y+=Math.sin(k*Math.PI)*4.5;
+        o.m.rotation.z+=dt*12;o.m.rotation.x+=dt*5;
+      }else{
+        if(!o.said){o.said=true;say(o.txt,2.6);if(o.kind==='fish')hop(3.4)}
+        o.m.position.copy(o.to);
+        o.m.rotation.set(0,1,o.kind==='fish'?Math.sin(o.t*22)*.5*Math.max(0,1-(o.t-.9)/2):0);
+        if(o.t>3.4)o.m.scale.multiplyScalar(.9);
+        if(o.t>4){S.remove(o.m);catchO=null}
+      }
+    }
+    signWob=Math.max(0,signWob-dt);
+    sign.rotation.z=Math.sin(signWob*30)*signWob*.25;
+    // 對話框跟著說話的人
+    for(var i=bubbles.length-1;i>=0;i--){
+      var b=bubbles[i];b.age+=dt;b.life-=dt;
+      var hp=headPos(b.who);
+      if(b.z)b.sp.position.set(hp.x+b.dx+b.age*.3,hp.y+.4+b.age*.55,hp.z);
+      else b.sp.position.set(hp.x,hp.y+1.25+Math.min(.15,b.age*.6),hp.z);
+      var vis=true;for(var q=b.who;q;q=q.parent)if(q.visible===false)vis=false;
+      b.sp.visible=vis;
+      b.sp.material.opacity=Math.min(1,b.age*6,b.life*4);
+      if(b.life<=0){S.remove(b.sp);b.sp.material.map.dispose();b.sp.material.dispose();bubbles.splice(i,1)}
+    }
+  }
+  // 點擊：點小人＝拉竿（連點會不耐煩），點牌子＝心虛，點浮標也會拉竿；劇情上演時不打擾
+  var ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+  function hitAt(e){
+    mv.set(e.clientX/window.innerWidth*2-1,-(e.clientY/window.innerHeight)*2+1);
+    ray.setFromCamera(mv,C);
+    if(ray.intersectObject(bellStand,true).length)return 'bell';
+    if(ev)return '';
+    if(ray.intersectObject(kid,true).length||ray.intersectObject(bob,true).length)return 'kid';
+    if(ray.intersectObject(sign,true).length)return 'sign';
+    return '';
+  }
+  function onUi(e){return !!(e.target.closest&&e.target.closest('button,input,select,label,a,.panel,.mbtn'))}
+  var menuEl=document.getElementById('menu');
+  menuEl.addEventListener('pointerdown',function(e){
+    if(onUi(e))return;
+    var h=hitAt(e);
+    if(h==='bell'){ringBell();return}
+    if(h==='kid'){
+      clicks++;clickT=1.6;
+      if(clicks>=4){clicks=0;spin=1;hop(4);say(pick(['別一直戳我啦！','魚都被你嚇跑了！','我在專心釣魚耶！']),2.4)}
+      else if(!catchO){if(act==='doze'){act='';say('我、我沒睡！',2);hop(3)}else doCatch()}
+    }else if(h==='sign'){
+      signWob=1.2;say(pick(['我什麼都沒做喔','牌子上寫什麼？看不懂耶','噓——管理員還沒來']),2.4);
+    }
+  });
+  menuEl.addEventListener('pointermove',function(e){
+    if(onUi(e))return;
+    menuEl.style.cursor=hitAt(e)?'pointer':'';
+  });
+
 
   // 雲：幾團凹凸的白色多面體，慢慢飄
   var clouds=[];
@@ -5119,21 +5409,24 @@ var MENU3D=(function(){
     }
     pa.needsUpdate=true;wg.computeVertexNormals();
     clouds.forEach(function(cg,i){cg.position.x+=dt*(.5+i*.08);if(cg.position.x>70)cg.position.x=-70});
-    head.rotation.z=Math.sin(t*.8)*.05;
-    rodPivot.rotation.z=Math.sin(t*1.1)*.03;
+    animate(dt);
     var dip=Math.max(0,Math.sin(t*.9))>.97?.12:0;
+    var fs=fisher();                              // 有人在釣魚才有浮標和釣線
+    bob.visible=!!fs&&!(catchO&&catchO.t<.9);line.visible=!!fs;
+    rings.forEach(function(m){m.visible=!!fs});
     bob.position.set(bobAt.x,bobAt.y+Math.sin(t*2)*.05-dip,bobAt.z);
-    rod.updateMatrixWorld(true);
-    tip.set(0,1.825,0);rod.localToWorld(tip);
+    if(fs){fs.rod.updateMatrixWorld(true);tip.set(0,1.825,0);fs.rod.localToWorld(tip)}
     var lp=line.geometry.attributes.position;
-    lp.setXYZ(0,tip.x,tip.y,tip.z);lp.setXYZ(1,bob.position.x,bob.position.y+.55,bob.position.z);lp.needsUpdate=true;
+    lp.setXYZ(0,tip.x,tip.y,tip.z);if(catchO&&catchO.t<.9)lp.setXYZ(1,catchO.m.position.x,catchO.m.position.y,catchO.m.position.z);   // 釣線跟著釣上來的東西
+    else lp.setXYZ(1,bob.position.x,bob.position.y+.55,bob.position.z);lp.needsUpdate=true;
     rings.forEach(function(m,i){
       var k=((t*.45+i/3)%1);
       m.position.set(bobAt.x,.14,bobAt.z);m.scale.setScalar(.3+k*2.4);m.material.opacity=.55*(1-k);
     });
     renderer.render(S,C);
   }
-  return{render:render,refresh:function(){dressUp(look);restyleRod(rod)}};
+  return{render:render,refresh:function(){dressUp(look);restyleRod(rod)},
+    story:function(){evWait=0},phase:function(){return ev?ev.ph:''}};   // 測試用：馬上開始劇情
 })();
 
 function showMenu(){
@@ -5161,6 +5454,11 @@ $('pQuit').addEventListener('click',function(){
   showMenu();
 });
 renderMenu('main');
+// 開場先蓋原版水庫墊著，地圖圖片解碼好就換成第一關，主畫面的地圖和探索度才對
+(function firstLevel(){
+  if(!setLevel(LEVELS[0].id)){setTimeout(firstLevel,100);return}
+  if($('menu').classList.contains('on')&&!$('mapCv'))renderMenu('main');
+})();
 
 /* =========================================================
    LOOP
@@ -5200,7 +5498,7 @@ function update(dt){
     ix=(keys.d?1:0)-(keys.a?1:0);
     iz=(keys.s?1:0)-(keys.w?1:0);
     player.run=!!keys.shift;
-    player.crouch=!!keys.control;
+    player.crouch=!!keys.c;
   }else{ix=move.x;iz=move.y}
   var len=Math.hypot(ix,iz);
   if(len>1){ix/=len;iz/=len;len=1}
