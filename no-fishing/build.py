@@ -10,10 +10,26 @@
     建置時才把 603KB 的 three.js 塞進去，成品完全不連外部網站。
 """
 import sys
+import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).parent
 MARKER = "/*__THREE__*/"
+MAPS_MARKER = "/*__MAPS__*/{}"
+# 地形編輯器匯出的地圖，建置時塞進遊戲（遊戲執行時還會再檢查一次內容）
+MAP_FILES = ["beginner", "easy", "complex"]
+
+
+def maps_js():
+    out = {}
+    for name in MAP_FILES:
+        p = ROOT / "maps" / f"{name}.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(d, dict) or d.get("app") != "nf-terrain":
+            raise SystemExit(f"{p} 不是地形編輯器的地圖檔")
+        out[name] = d
+    js = json.dumps(out, ensure_ascii=True, separators=(",", ":"))
+    return js.replace("</", "<\\/")
 
 DEBUG_HOOK = """requestAnimationFrame(frame);
 // 測試版一律靜音，不會吵到人；不動 SAVE.mute，免得影響正式版的存檔
@@ -57,7 +73,9 @@ def build(debug=False):
     if "</script" in lib:
         raise SystemExit("函式庫內含 </script，不能直接內嵌")
 
-    out = src.replace(MARKER, lib)
+    if MAPS_MARKER not in src:
+        raise SystemExit(f"src.html 裡找不到 {MAPS_MARKER}")
+    out = src.replace(MAPS_MARKER, maps_js()).replace(MARKER, lib)
     (ROOT / "no-fishing.html").write_text(out, encoding="utf-8")
     print(f"no-fishing.html  {len(out.encode()):,} bytes")
 

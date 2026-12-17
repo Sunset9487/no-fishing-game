@@ -1,6 +1,6 @@
 # 禁止垂釣！（No Fishing）
 
-3D 第一人稱潛行釣魚遊戲，核心玩法是「搜打撤」：搜（釣魚、撿值錢道具）、打（用道具攻擊 AI 釣客或管理員）、撤（帶著東西逃離）。目前只有石門水庫一個關卡。
+3D 第一人稱潛行釣魚遊戲，核心玩法是「搜打撤」：搜（釣魚、撿值錢道具）、打（用道具攻擊 AI 釣客或管理員）、撤（帶著東西逃離）。關卡有原版石門水庫，加上三張用地形編輯器畫的地圖（初階、簡單、微複雜）。
 
 ## 專案鐵則
 
@@ -12,9 +12,10 @@
 ## 檔案
 
 ```
-src.html          唯一的原始碼（約 2400 行，HTML + CSS + JS 都在裡面）
+src.html          唯一的原始碼（HTML + CSS + JS 都在裡面）
 libs/three.min.js three.js r128，取自 npm 官方套件 three@0.128.0
-build.py          把兩者合成 no-fishing.html
+maps/*.json       地形編輯器匯出的地圖（beginner／easy／complex），建置時塞進成品
+build.py          把以上合成 no-fishing.html
 test/smoke.js     Playwright 冒煙測試
 no-fishing.html   建置產物（可直接雙擊開）
 ```
@@ -27,7 +28,7 @@ python3 build.py --debug    # 另外產生 debug.html，多一個 window.__dbg �
                             # __dbg.ev('程式碼') 可在遊戲內部作用域執行，用來測試內部函式
 ```
 
-`src.html` 裡的 `/*__THREE__*/` 是函式庫的插入點，不要刪掉。
+`src.html` 裡的 `/*__THREE__*/` 是函式庫的插入點、`/*__MAPS__*/{}` 是地圖的插入點，都不要刪掉。新增地圖：把 JSON 放進 `maps/`、在 `build.py` 的 `MAP_FILES` 加名字、在 `LEVELS` 加一筆帶 `map:'名字'` 的關卡。
 
 ### 函式庫來源
 
@@ -41,8 +42,12 @@ three.js r128（0.128.0），MIT 授權，來自 npm 官方套件。可用 `npm 
 |---|---|
 | `CONFIG` | 所有手感數值集中在這裡：移動、跳躍、視角、鏡頭、地圖邊界、布娃娃 |
 | `SFX` | 音效模組，全部用 Web Audio 即時合成，沒有音檔 |
-| `WATERS` / `inWater` / `waterDepth01` / `pushOutWater` | 三塊水域的幾何與判定 |
-| `World` | 場景建置：地面、道路、水域、大壩、公園樹林、蘆葦、告示牌、建築。產出 `obstacles`（擋路）、`covers`（擋視線不擋路）與 `solids`（第三人稱鏡頭射線會撞到的網格） |
+| `LP` | 低面數模型工具組，和地形編輯器同一套（`MODELS` 樹木灌木、`PBUILD` 橋／建築／瞭望台等物件），包在自己的作用域 |
+| `WATERS` / `GRID` / `inWater` / `waterDepth01` / `pushOutWater` / `BOXES` | 水域判定。原版用橢圓 `WATERS`；編輯器地圖用 `GRID`（0.5 公尺一格的距離場：`sw` 真正的水、`sk` 扣掉橋／碼頭／大壩後走不過去的水）。`BOXES` 是方形碰撞（建築、圍欄、長椅、車），`pushOutWater` 會一起處理 |
+| `World` | 場景建置。`makeReservoirWorld` 是原版石門水庫；`makeMapWorld(root,L)` 讀編輯器地圖：地面貼圖（`composeGround`）、水面、植物 InstancedMesh、物件（`mergeGroup` 依材質合併成少數網格）、邊界圍欄、`core`（圍欄圍起來的範圍）。都產出 `obstacles`（擋路）、`covers`（擋視線不擋路）、`solids`（鏡頭射線）、`trees`、`blocks`、`labels`；編輯器地圖另有 `escapes`、`spawn`、`zones`（禁區） |
+| `setLevel(id)` | 換關卡：拆掉 `WORLD_ROOT`、重建世界、`buildNav()`、`genZones()`、撤離點、`buildShore()`、`initExplore()`。`startRun` 會先呼叫它 |
+| `NAV` / `navStep` / `navPath` | 編輯器地圖的尋路（2 公尺格子 BFS，水、建築、樹不能走）。`moveWarden` 每幀先問 `navStep`，直線走得通就直走；卡住一秒會改走格子路線 |
+| `SHORE` / `shorePick` / `shoreDist` | 岸邊釣點（釣客、湖邊值錢道具）與離水距離（環境水聲），兩種水域都通用 |
 | `makeDoll(pal)` | 角色模型與動作。誇張滑稽的走跑跳，加上 11 質點 Verlet 布娃娃。傳 `pal` 可換配色與帽子 |
 | `ITEMS` / `inventory` / `LOOT_TABLE` | 道具表與物品欄。`kind:'atk'` 攻擊道具、`kind:'loot'` 值錢道具（`rare` 會發光）。`LOOT_TABLE` 是值錢道具的出現權重。加新道具往 `ITEMS` 加一筆，要進圖鑑記得給 `kind` 和 `desc` |
 | 第二階段 | 場景道具、拾取、投擲物理、聲音事件（`sounds` 陣列） |
@@ -53,7 +58,8 @@ three.js r128（0.128.0），MIT 授權，來自 npm 官方套件。可用 `npm 
 | 第四階段 `SPECIES` / `FS` / `stepFishing` | 釣魚：蓄力拋竿、等待、提竿、收線張力小遊戲 |
 | `player` / `collide` | 玩家狀態與碰撞 |
 | 輸入 / UI | 鍵鼠、觸控、HUD |
-| 主畫面 `LEVELS` / `renderMenu` / `drawMap` | 開始遊戲（選關）、圖鑑、更換魚竿、升級道具、探索地圖、操作說明 |
+| 主畫面 `LEVELS` / `renderMenu` / `drawMap` / `MENU3D` | 開始遊戲（選關）、圖鑑、更換魚竿、升級道具、探索地圖、設定、操作說明、製作名單、離開遊戲。`MENU3D` 是主畫面背景的獨立 3D 場景（湖、碼頭上釣魚的小孩），主畫面開著時 `frame()` 改畫它 |
+| 道具模型 | `makeRod`（分節木竿、藍色捲線器）、`stoneMesh`／`jarMesh`／`bananaMesh`、`noFishSign()`（木框禁止釣魚牌）。`itemIcon(id)` 用另一個小 WebGL 畫布把模型拍成物品欄圖示 |
 | 主迴圈 | `update()` / `frame()` |
 
 ### 關鍵設計
@@ -65,7 +71,9 @@ three.js r128（0.128.0），MIT 授權，來自 npm 官方套件。可用 `npm 
 - **`World.covers`（蘆葦）擋視線但不擋路**，是潛行的關鍵。`sightBlocked()` 同時檢查 `obstacles` 和 `covers`。
 - **魚的稀有度看 `waterDepth01()`**，離水域中心越近越稀有。所以拋得越遠越好。
 - **第三人稱鏡頭碰撞**：從角色往鏡頭打射線，對 `World.solids` 做 `Raycaster` 檢測，撞到就把鏡頭拉到障礙物前面。拉近立即生效，拉遠慢慢回去。新增會擋鏡頭的物件記得 `push` 進 `solids`。
-- **地圖邊界**是矩形 `CONFIG.world.minX/maxX/minZ/maxZ`。真正擋人的是 `clampWorld(o,r)` 空氣牆（玩家、管理員、釣客、布娃娃、投擲物都會套用），圍欄和圍欄外的樹林只是讓邊界看得見。
+- **撤離點可以有好幾個**（`ESCS`）。`ESC` 每幀改成離玩家最近的那一個，釣客撤離用 `escNear()` 找自己最近的。開局站在 `LV_SPAWN`（編輯器的「玩家進場」），沒有就站在第一個撤離點。
+- **禁區**（編輯器的 zone）：走進去 `addHeat(12)`，警戒提早。
+- **地圖邊界**是矩形 `CONFIG.world.minX/maxX/minZ/maxZ`（換關卡時 `setLevel` 會改掉它的值，不要換成新物件）。真正擋人的是 `clampWorld(o,r)` 空氣牆（玩家、管理員、釣客、布娃娃、投擲物都會套用），圍欄和圍欄外的樹林只是讓邊界看得見。
 - **釣客被抓**：`anglerCaught(a,w)` 讓釣客沿管理員衝來的方向布娃娃倒地（`state='caught'`），`WD.caughtFall` 秒後 `anglerReleased()` 帶到別處重來。
 - **陷害釣客**：釣客被玩家的香蕉皮（砸中或踩到）弄倒時，`anglerFall(...,true)` 會發出大聲響、讓最近的管理員鎖定（`w.lockT`）衝過去，釣客最多躺 `WD.pinTime` 秒，被追到就被抓。
 - **釣客 AI**：狀態 `goto`（走去釣點）／`fish`／`loot`（撿東西）／`attack`（丟人）／`flee`／`leave`／`caught`。每半秒 `anglerThink()` 決定要不要換狀態，個性寫在 `ANGLER_DEFS`（`loot`／`bully`／`wary`／`quota`／`quit`／`skill`）。離開 `fish` 或 `attack` 時要呼叫 `anglerRig(a)` 收掉釣線和手上的道具。
@@ -127,7 +135,8 @@ E 撿道具／在車旁按住撤離、F 或左鍵釣魚（蓄力→拋竿→提�
 
 - 沒有背景音樂（音效與環境音已完成）
 - 第一人稱手持物是相機子物件，靠近物體會穿模
-- 第二批：關卡私人魚塘（早／晚）、國家公園（晚）、港口（早），以及早晚光線
+- 第二批：關卡私人魚塘（早／晚）、港口（早），以及早晚光線
+- 編輯器地圖的橋是平的，人走在地面高度（橋面壓低了一點），沒有真的高低差
 - 第三批：撤離載具與不同撤離動畫
 - 照明設備目前只有白天的水庫用得到，要等夜間關卡才有實際意義
 - 真正的多人連線沒做。要做的話評估過四條路：artifact 內建連線、區域網路 Node 伺服器、雲端即時服務、以及目前採用的單機 AI 對手
