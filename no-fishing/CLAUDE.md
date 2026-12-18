@@ -65,6 +65,8 @@ three.js r128（0.128.0），MIT 授權，來自 npm 官方套件。可用 `npm 
 | 裝備外觀 `dressUp` / `refreshLook` | 升級了什麼角色身上就看得到：背包（背後，越升越大）、魚箱（紅色保冷箱）、照明（Lv1 手電筒夾胸前、Lv2 頭燈、Lv3 強光頭燈）、迷彩外套、軟底鞋。`makeDoll` 的 `D.look` 是掛點；主畫面小人用同一套。`refreshLook()` 在 `renderMenu` 和開場時呼叫，也會依 `ROD_LOOK` 換魚竿顏色（`restyleRod` 只換 `userData.rp` 的零件，第一人稱手套 `fpHand` 不動） |
 | 環境小動態 `AMB` | 植物隨風擺（`AMB.sway(PLANT_MAT)`）、編輯器地圖的水面起伏（`AMB.wave`，都在著色器裡算）、落水漣漪（包住 `SFX.splash` 自動畫）、魚冒泡。`AMB.set(false)` 關掉風和漣漪。做法見 `.claude/skills/ambient-motion` |
 | 新手引導 `TUT` | 第一次出擊在右下角一步步教：移動→拋竿→等魚→收線→小心管理員→撤離，跟著實際動作往下走。撤離或按「略過教學」後 `SAVE.tut=1`；被抓不算看完。操作說明頁有「下一局重看新手教學」 |
+| 結局 `dexComplete` / `playEnding` | 圖鑑 17 種魚集滿、帶著最後一種撤離時不跳結算，直接回主畫面播結局（`MENU3D.ending`：主角得意 → 管理員從後面靠近 → 變布娃娃被拖走 → `#ending` 結局畫面）。只自動播一次（`SAVE.ending=1`），圖鑑「結局」分頁可重看。`#menu.cine` 在播放時藏起主畫面按鈕 |
+| 測試指令台 `#cmd` | 按 `~` 鍵（Esc 下面那顆）打開（主畫面和遊戲中都可以，遊戲中會順便暫停）。只認固定指令、不執行任意程式碼：`/help`、`/end`（主畫面馬上播結局；遊戲中把圖鑑集滿，回主畫面就播）、`/dexlast`、`/endreset`、`/tut`、`/story`、`/money` |
 | 背包面板 | Tab 或左下角按鈕開關（`toggleBag`／`renderBag`），列出魚箱和身上值錢的東西 |
 | 道具模型 | `makeRod({kind})`（分節竿身，顏色依魚竿種類）、`stoneMesh`／`jarMesh`／`bananaMesh`、`noFishSign()`（木框禁止釣魚牌）。`itemIcon(id)` 用另一個小 WebGL 畫布把模型拍成物品欄圖示 |
 | 主迴圈 | `update()` / `frame()` |

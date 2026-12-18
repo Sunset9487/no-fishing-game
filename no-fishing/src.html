@@ -61,6 +61,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tut{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);width:270px;background:var(--panel);border:2px solid var(--acc);border-radius:14px;
   padding:12px 14px;font-size:14px;line-height:1.6;display:none;pointer-events:auto}
 #tut.on{display:block}
+#menu.cine>*{visibility:hidden}
+#cmd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,92vw);z-index:60;display:none;
+  background:rgba(20,24,30,.92);border:1px solid #556;border-radius:12px;padding:8px 10px;font:13px/1.6 Consolas,monospace;color:#d8f0d8}
+#cmd.on{display:block}
+#cmdOut{white-space:pre-wrap;max-height:180px;overflow:auto}
+#cmdIn{width:100%;box-sizing:border-box;margin-top:4px;background:#0c0f14;color:#fff;border:1px solid #445;border-radius:8px;padding:6px 8px;font:inherit}
+#ending{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,20,30,.55);z-index:50}
+#ending.on{display:flex;animation:endIn 1.2s ease}
+@keyframes endIn{from{opacity:0}to{opacity:1}}
+#ending .endBox{background:rgba(255,248,232,.97);color:#3a2a18;border-radius:20px;padding:26px 30px;max-width:min(460px,90vw);text-align:center;line-height:1.7}
+#ending h2{margin:4px 0 10px;font-size:26px}
+#ending .endTag{display:inline-block;background:#e5483a;color:#fff;border-radius:99px;padding:2px 14px;font-weight:700;font-size:13px}
+#ending .endStats{font-size:13px;opacity:.8}
+#ending .endCred{font-weight:700}
+#ending .endNote{font-size:12px;opacity:.65;margin-top:8px}
 #tut b{display:block;color:var(--acc);font-size:12px;margin-bottom:2px}
 #tut button{margin-top:8px;background:none;border:1px solid var(--line);color:inherit;border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,20,40,.45);opacity:0;transition:opacity .4s}
@@ -323,6 +338,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="bagPanel"></div>
 
+<div id="cmd"><div id="cmdOut"></div><input id="cmdIn" maxlength="40" autocomplete="off" spellcheck="false" placeholder="輸入指令，/help 看全部，Esc 或 ~ 關閉"></div>
+<div id="ending"><div class="endBox">
+  <div class="endTag">結局</div>
+  <h2>釣魚之王，終於落網</h2>
+  <p>你把這片水域的 17 種魚全部釣齊了。<br>可是管理員，其實一直都在看著你……</p>
+  <p class="endStats" id="endStats"></p>
+  <p class="endCred">製作人　夕陽<br>感謝遊玩！</p>
+  <button class="go" id="endOk">回到主畫面</button>
+  <p class="endNote">存檔、金錢和裝備都還在，可以繼續玩。</p>
+</div></div>
 <div class="scr on" id="menu">
   <div id="mLogo">
     <svg viewBox="0 0 300 170" aria-hidden="true">
@@ -4140,6 +4165,7 @@ function doEvacuate(){
   SAVE.money+=v;SAVE.runs++;SAVE.escapes++;
   if(v>SAVE.best)SAVE.best=v;
   saveGame();
+  if(dexComplete()&&!SAVE.ending){showMenu();return}   // 帶著最後一種魚撤離：不跳結算，直接回主畫面播結局
   showSettle(true,lines,v);
 }
 function doBusted(){
@@ -4939,13 +4965,21 @@ function renderMenu(view){
   else if(view==='dex'){
     menuHead(body,'圖鑑');
     var tabs=mk('div','mtabs');
-    [['fish','魚類'],['items','道具']].forEach(function(t){
+    [['fish','魚類'],['items','道具'],['end','結局']].forEach(function(t){
       var b=mk('button',dexTab===t[0]?'on':null,t[1]);
       b.onclick=function(){dexTab=t[0];renderMenu('dex')};tabs.appendChild(b);
     });
     body.appendChild(tabs);
     var grid=mk('div','dex');
-    if(dexTab==='fish'){
+    if(dexTab==='end'){                           // 結局：集滿 17 種魚解鎖，可以重看
+      var nF=SPECIES.filter(function(sp){return SAVE.dex.fish[sp.n]}).length,ok=dexComplete();
+      var ec=mk('div','dexc'+(ok?'':' unk'));
+      ec.appendChild(mk('em',null,'結局一'));
+      ec.appendChild(mk('b',null,ok?'釣魚之王，終於落網':'？？？'));
+      ec.appendChild(mk('div',null,ok?'把 17 種魚全部釣齊之後……':'把 17 種魚全部釣齊就會解鎖（目前 '+nF+'／'+SPECIES.length+'）'));
+      grid.appendChild(ec);
+      if(ok)body.appendChild(mbtn('重看結局','回到碼頭再演一次',null,playEnding));
+    }else if(dexTab==='fish'){
       SPECIES.forEach(function(sp){
         var r=SAVE.dex.fish[sp.n],c=mk('div','dexc'+(r?'':' unk'));
         var t=mk('b');var sw=mk('span','sw');
@@ -5270,12 +5304,23 @@ var MENU3D=(function(){
     if(!ev)return kidA;
     if(ev.ph==='come'||ev.ph==='notice')return kidA;
     if(ev.ph==='npcFish'||ev.ph==='guard2')return npc;
+    if(ev.ph==='e_fish'||ev.ph==='e_come')return kidA;
     return null;
   }
   var RS=1.45,ragSpace=new THREE.Group();ragSpace.scale.setScalar(RS);S.add(ragSpace);   // 布娃娃用的空間，跟角色一樣大
-  npc.d.rs=RS;npc.d.floor=function(x){return gy(x*RS)/RS};ragSpace.add(npc.d.rag);
+  [npc,kidA].forEach(function(o){o.d.rs=RS;o.d.floor=function(x){return gy(x*RS)/RS};ragSpace.add(o.d.rag)});
+  function dragFeet(o){                           // 管理員抓著布娃娃的兩隻腳拖走
+    var gp=guard.outer.position,yw=guard.outer.rotation.y,P=o.d.ragPts();
+    var hx2=(gp.x-Math.sin(yw)*.7)/RS,hz2=(gp.z-Math.cos(yw)*.7)/RS,hy2=(gp.y+.55)/RS;
+    [9,10].forEach(function(i,j){var p=P[i];p.x=hx2+(j?.12:-.12)*Math.cos(yw);p.z=hz2-(j?.12:-.12)*Math.sin(yw);p.y=hy2;p.px=p.x;p.py=p.y;p.pz=p.z});
+  }
+  function resetKid(){
+    if(kd.mode==='rag'){kd.standUp();kd.setVisible(true)}
+    rod.visible=true;kid.visible=true;place(kidA,HOME.x,HOME.z,HOME.yaw);
+  }
+  var onEnding=null;
   function resetNpc(){
-    if(npc.d.mode==='rag')npc.d.standUp();
+    if(npc.d.mode==='rag'){npc.d.standUp();npc.d.setVisible(true)}
     npc.rod.visible=true;npc.outer.visible=false;
   }
   function stepStory(dt){
@@ -5332,12 +5377,33 @@ var MENU3D=(function(){
       if(ev.t>2){ev={ph:'drag',t:0,k:0,path:nearestOut(gp)};say('跟我去管理處！',2,{who:guard.d.look.head})}
     }else if(ev.ph==='drag'){                     // 管理員抓著他的腳拖走
       ev.k=follow(guard,ev.path,ev.k,1.4,dt);
-      var yw=guard.outer.rotation.y,P=npc.d.ragPts();
-      var hx2=(gp.x-Math.sin(yw)*.7)/RS,hz2=(gp.z-Math.cos(yw)*.7)/RS,hy2=(gp.y+.55)/RS;
-      [9,10].forEach(function(i,j){var p=P[i];p.x=hx2+(j?.12:-.12)*Math.cos(yw);p.z=hz2-(j?.12:-.12)*Math.sin(yw);p.y=hy2;p.px=p.x;p.py=p.y;p.pz=p.z});
-      npc.d.ragUpdate(dt);
+      dragFeet(npc);npc.d.ragUpdate(dt);
       if(ev.k>=ev.path.length){guard.outer.visible=false;resetNpc();
         ev={ph:'back',t:0,k:0};kid.visible=true;place(kidA,IN[0][0],IN[0][1],0)}
+    // ----- 結局：集滿 17 種魚之後，主角終於被抓 -----
+    }else if(ev.ph==='e_fish'){                   // 得意洋洋
+      if(ev.t>.8&&!ev.s){ev.s=1;say('17 種魚全部釣到了！',2.4);hop(3.4)}
+      if(ev.t>3.4&&ev.s===1){ev.s=2;say('我是釣魚之王！',2.2);hop(3)}
+      if(ev.t>5.8){ev={ph:'e_come',t:0,k:0};guard.outer.visible=true;place(guard,IN[0][0],IN[0][1],0)}
+    }else if(ev.ph==='e_come'){                   // 太得意了，沒發現管理員從後面靠近
+      if(ev.t>2&&!ev.s){ev.s=1;say('♪～',1.6)}
+      if(ev.k<IN.length-1)ev.k=follow(guard,IN,ev.k,3.6,dt);
+      else walk(guard,kp.x+1,kp.z+.5,1.2,dt);
+      if(Math.hypot(gp.x-kp.x,gp.z-kp.z)<1.3){
+        ev={ph:'e_caught',t:0};
+        say('終於抓到你了！',2,{who:guard.d.look.head});
+        var ex=kp.x-gp.x,ez=kp.z-gp.z,el=Math.hypot(ex,ez)||1;
+        rod.visible=false;kd.ragInit(new THREE.Vector3(ex/el*2.4,0,ez/el*2.4));
+        say('怎、怎麼會……',1.8,{who:kd.ragHead});
+      }
+    }else if(ev.ph==='e_caught'){
+      kd.ragUpdate(dt);turnTo(guard,Math.atan2(kp.x-gp.x,kp.z-gp.z),dt);
+      if(ev.t>2.4){ev={ph:'e_drag',t:0,k:0,path:nearestOut(gp)};say('這次跑不掉了吧！',2.2,{who:guard.d.look.head})}
+    }else if(ev.ph==='e_drag'){
+      ev.k=follow(guard,ev.path,ev.k,1.4,dt);
+      dragFeet(kidA);kd.ragUpdate(dt);
+      if(ev.k>=ev.path.length){guard.outer.visible=false;kid.visible=false;ev={ph:'e_end',t:0};if(onEnding)onEnding()}
+    }else if(ev.ph==='e_end'){                    // 等玩家看完結局畫面
     }else if(ev.ph==='back'){                     // 主角若無其事地走回來
       if(ev.k<IN.length)ev.k=follow(kidA,IN,ev.k,2.6,dt);
       else{turnTo(kidA,HOME.yaw,dt);
@@ -5384,7 +5450,7 @@ var MENU3D=(function(){
     // 跳
     hopV-=14*dt;hopY=Math.max(0,hopY+hopV*dt);if(hopY===0&&hopV<0)hopV=0;
     // 更新三個角色的動作
-    kd.update(dt,kidA.spd,kidA.run,false,hopY>0);
+    if(kd.mode!=='rag')kd.update(dt,kidA.spd,kidA.run,false,hopY>0);
     kid.position.y=kidA.by+hopY;
     if(idle){kidA.spd=0;if(spin>0){spin=Math.max(0,spin-dt*2.2);kid.rotation.y=HOME.yaw+(1-spin)*Math.PI*2}else kid.rotation.y=HOME.yaw}
     look.head.rotation.set(hx,hy,0);   // 頭的內層群組角色動畫不會重設，要直接指定，用 += 會越轉越多
@@ -5496,9 +5562,30 @@ var MENU3D=(function(){
     renderer.render(S,C);
   }
   return{render:render,refresh:function(){dressUp(look);restyleRod(rod)},
-    story:function(){evWait=0},phase:function(){return ev?ev.ph:''}};   // 測試用：馬上開始劇情
+    story:function(){evWait=0},phase:function(){return ev?ev.ph:''},
+    ending:function(cb){                          // 播結局：清掉其他劇情，主角回碼頭
+      guard.outer.visible=false;resetNpc();resetKid();act='';if(catchO){S.remove(catchO.m);catchO=null}
+      onEnding=cb;ev={ph:'e_fish',t:0};
+    },
+    endDone:function(){resetKid();ev=null;evWait=30;onEnding=null}};   // 測試用：馬上開始劇情
 })();
 
+/* 結局：圖鑑 17 種魚集滿後，回主畫面自動演一次（SAVE.ending=1）；圖鑑可重看 */
+function dexComplete(){return SPECIES.every(function(sp){return SAVE.dex.fish[sp.n]})}
+function playEnding(){
+  $('menu').classList.add('cine');
+  MENU3D.ending(function(){
+    var ov=$('ending');
+    $('endStats').textContent='出擊 '+SAVE.runs+' 次・成功撤離 '+SAVE.escapes+' 次・被抓 '+SAVE.busted+' 次・單次最高 '+SAVE.best+' 元';
+    ov.classList.add('on');
+    if(!SAVE.ending){SAVE.ending=1;saveGame()}
+  });
+}
+function closeEnding(){
+  $('ending').classList.remove('on');$('menu').classList.remove('cine');
+  MENU3D.endDone();renderMenu('main');
+}
+function checkEnding(){if(dexComplete()&&!SAVE.ending)playEnding()}
 function showMenu(){
   TUT.stop();
   started=false;paused=true;menuPaused=false;
@@ -5507,6 +5594,7 @@ function showMenu(){
   ['hud','bar','touch','prompt','settle','pause','start'].forEach(function(id){$(id).classList.remove('on')});
   $('menu').classList.add('on');
   renderMenu('main');
+  checkEnding();
 }
 /* 新手引導：第一次出擊時在右邊一步步提示，跟著玩家實際的動作往下走。SAVE.tut=1 代表看過了 */
 var TUT=(function(){
@@ -5555,6 +5643,48 @@ function startRun(levelId){
 }
 $('hBack').addEventListener('click',function(){$('start').classList.remove('on');$('menu').classList.add('on');renderMenu('main')});
 $('stMenu').addEventListener('click',showMenu);
+$('endOk').addEventListener('click',closeEnding);
+
+/* 測試指令台：按 ~ 鍵（Esc 下面那顆）打開，主畫面和遊戲中都能用。
+   只認下面這幾個固定指令，不會執行任意程式碼 */
+(function(){
+  var box=$('cmd'),inp=$('cmdIn'),out=$('cmdOut');
+  function log(t){out.textContent+=(out.textContent?'\n':'')+t;out.scrollTop=1e9}
+  function onMenu(){return $('menu').classList.contains('on')}
+  function fillDex(skip){SPECIES.forEach(function(sp){if(sp!==skip&&!SAVE.dex.fish[sp.n])SAVE.dex.fish[sp.n]={n:1,w:sp.w[0]}});if(skip)delete SAVE.dex.fish[skip.n];SAVE.ending=0;saveGame()}
+  var CMDS={
+    '/help':['列出指令',function(){Object.keys(CMDS).forEach(function(k){log(k+'　'+CMDS[k][0])})}],
+    '/end':['測結局。主畫面：馬上播；遊戲中：圖鑑全部集滿，回主畫面（撤離、放棄本局或被抓後）就會播',function(){
+      fillDex(null);
+      if(onMenu()){close();playEnding()}
+      else log('圖鑑 17 種已集滿。現在撤離（要帶東西）或按 Esc →「放棄本局」，回到主畫面就會播結局');
+    }],
+    '/dexlast':['圖鑑只差最後一種（'+SPECIES[0].n+'），去釣到它再撤離就會播結局',function(){fillDex(SPECIES[0]);if(onMenu())renderMenu('main');log('只差「'+SPECIES[0].n+'」，每一關都釣得到')}],
+    '/endreset':['清掉「看過結局」，集滿後會再自動播一次',function(){SAVE.ending=0;saveGame();log('好了')}],
+    '/tut':['下一局重看新手教學',function(){SAVE.tut=0;saveGame();log('下一局會重看新手教學')}],
+    '/story':['主畫面小劇場馬上開演（主畫面才能用）',function(){if(!onMenu()){log('要在主畫面才能用');return}close();MENU3D.story()}],
+    '/money':['加 1000 元（測試升級用）',function(){SAVE.money+=1000;saveGame();if(onMenu())renderMenu('main');log('現在 '+SAVE.money+' 元')}]
+  };
+  function open(pre){
+    if($('menu').classList.contains('cine')||$('ending').classList.contains('on'))return;
+    if(started&&locked&&document.exitPointerLock)document.exitPointerLock();   // 遊戲中會順便暫停
+    box.classList.add('on');inp.value=pre||'';inp.focus();if(!out.textContent)log('測試指令台。輸入 /help 看全部指令，Esc 關閉');
+  }
+  function close(){box.classList.remove('on');inp.blur()}
+  window.addEventListener('keydown',function(e){
+    if(box.classList.contains('on')||e.repeat)return;
+    if(e.code==='Backquote'||e.key==='`'||e.key==='~'){e.preventDefault();e.stopImmediatePropagation();open('/')}
+  },true);
+  inp.addEventListener('keydown',function(e){
+    e.stopPropagation();
+    if(e.key==='Escape'||e.code==='Backquote'||e.key==='`'||e.key==='~'){e.preventDefault();close();return}
+    if(e.key!=='Enter')return;
+    var c=inp.value.trim().toLowerCase();inp.value='/';if(!c||c==='/')return;
+    if(c.charAt(0)!=='/')c='/'+c;
+    log('> '+c);
+    if(CMDS.hasOwnProperty(c))CMDS[c][1]();else log('沒有這個指令，輸入 /help 看全部');
+  });
+})();
 $('pQuit').addEventListener('click',function(){
   saveExplored();
   SAVE.runs++;saveGame();
