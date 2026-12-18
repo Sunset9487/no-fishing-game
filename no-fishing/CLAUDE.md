@@ -63,6 +63,8 @@ three.js r128（0.128.0），MIT 授權，來自 npm 官方套件。可用 `npm 
 | 主畫面 `LEVELS` / `renderMenu` / `drawMap` / `MENU3D` | 開始遊戲（選關）、圖鑑、更換魚竿、升級道具、探索地圖（下拉選單切換每個關卡，`setLevel` 後重畫）、設定、操作說明、製作名單、離開遊戲。`MENU3D` 是主畫面背景的獨立 3D 場景，主畫面開著時 `frame()` 改畫它 |
 | 主畫面小劇場（`MENU3D` 內） | 小人用 `makeDoll` 站在碼頭釣魚：待機動作（東張西望、打瞌睡、伸懶腰）、點他拉竿釣東西、點牌子心虛、對話框（`say`，寬度跟著字）。`stepStory` 劇情：管理員從右前方入口 `IN` 走來 → 小人嚇跳逃走 → 紅帽子釣客來釣魚 → 被抓變布娃娃、被拖走 → 主角走回來。鈴鐺 `ringBell` 每敲一下劇情早 4 秒。測試用 `MENU3D.story()` 馬上開演、`MENU3D.phase()` 看進度 |
 | 裝備外觀 `dressUp` / `refreshLook` | 升級了什麼角色身上就看得到：背包（背後，越升越大）、魚箱（紅色保冷箱）、照明（Lv1 手電筒夾胸前、Lv2 頭燈、Lv3 強光頭燈）、迷彩外套、軟底鞋。`makeDoll` 的 `D.look` 是掛點；主畫面小人用同一套。`refreshLook()` 在 `renderMenu` 和開場時呼叫，也會依 `ROD_LOOK` 換魚竿顏色（`restyleRod` 只換 `userData.rp` 的零件，第一人稱手套 `fpHand` 不動） |
+| 環境小動態 `AMB` | 植物隨風擺（`AMB.sway(PLANT_MAT)`）、編輯器地圖的水面起伏（`AMB.wave`，都在著色器裡算）、落水漣漪（包住 `SFX.splash` 自動畫）、魚冒泡。`AMB.set(false)` 關掉風和漣漪。做法見 `.claude/skills/ambient-motion` |
+| 新手引導 `TUT` | 第一次出擊在右下角一步步教：移動→拋竿→等魚→收線→小心管理員→撤離，跟著實際動作往下走。撤離或按「略過教學」後 `SAVE.tut=1`；被抓不算看完。操作說明頁有「下一局重看新手教學」 |
 | 背包面板 | Tab 或左下角按鈕開關（`toggleBag`／`renderBag`），列出魚箱和身上值錢的東西 |
 | 道具模型 | `makeRod({kind})`（分節竿身，顏色依魚竿種類）、`stoneMesh`／`jarMesh`／`bananaMesh`、`noFishSign()`（木框禁止釣魚牌）。`itemIcon(id)` 用另一個小 WebGL 畫布把模型拍成物品欄圖示 |
 | 主迴圈 | `update()` / `frame()` |
@@ -123,7 +125,7 @@ FISHT.waitMin / waitRand / twitchCut / twitchCool / biteWindow   // 上鉤時間
 WASD 移動、滑鼠轉視角（鎖定失效時按住左鍵拖曳，方向鍵也可以）、Shift 跑、C 蹲、Space 跳、
 E 撿道具／在車旁按住撤離、左鍵釣魚（蓄力→拋竿→提竿→收線，需拿著釣竿）、拿釣竿等魚時右鍵輕拉魚竿、
 其他道具左鍵丟出、右鍵按住瞄準、
-滾輪切物品欄、Tab 背包、V 切視角、K 測試倒地、G 從魚箱拿魚、L 照明、Esc 暫停。靜音在設定裡（主畫面設定和暫停畫面）。
+滾輪切物品欄、Tab 背包、V 切視角、G 從魚箱拿魚、L 照明、Esc 暫停。靜音在設定裡（主畫面設定和暫停畫面）。
 刻意不用的鍵：Ctrl（Ctrl+W 會關掉分頁，瀏覽器擋不住）、F 和數字鍵（使用者要求拿掉）、M。
 按「開始」或「再出發」會自動鎖定滑鼠；鎖定中按 Esc 瀏覽器會直接放開滑鼠且不送 keydown，所以暫停是靠 `pointerlockchange` 觸發（`menuPaused`，和結算用的 `paused` 分開）。手機有虛擬搖桿與功能鍵。
 

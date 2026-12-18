@@ -58,6 +58,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   border:1px solid var(--line);border-radius:14px;padding:10px 18px;font-size:15px;opacity:0;
   transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
+#tut{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);width:270px;background:var(--panel);border:2px solid var(--acc);border-radius:14px;
+  padding:12px 14px;font-size:14px;line-height:1.6;display:none;pointer-events:auto}
+#tut.on{display:block}
+#tut b{display:block;color:var(--acc);font-size:12px;margin-bottom:2px}
+#tut button{margin-top:8px;background:none;border:1px solid var(--line);color:inherit;border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,20,40,.45);opacity:0;transition:opacity .4s}
 #vig.on{opacity:1}
 #mudface{position:absolute;inset:0;opacity:0;transition:opacity .9s;background:
@@ -282,7 +287,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="card" id="score"></div>
   <div class="card" id="keys">
     <kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑　<kbd>C</kbd> 蹲<br>
-    <kbd>Space</kbd> 跳　<kbd>V</kbd> 切換視角　<kbd>K</kbd> 測試倒地<br>
+    <kbd>Space</kbd> 跳　<kbd>V</kbd> 切換視角<br>
     <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 轉視角　滾輪 物品欄<br>
     <kbd>E</kbd> 撿起／撤離　左鍵 丟出　右鍵 瞄準<br>
     拿釣竿時左鍵：按住蓄力拋竿、提竿、收線<br>
@@ -290,6 +295,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <span id="lookHint"></span>
   </div>
   <div id="toast"></div>
+  <div id="tut"><b></b><span></span><br><button id="tutSkip">略過教學</button></div>
   <div id="prompt"></div>
   <div id="fishhud"></div>
 </div>
@@ -359,9 +365,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <i>L</i><span>開關照明(要先在主畫面升級照明設備;開燈比較容易被看到)</span>
       <i>V</i><span>切換第一人稱／第三人稱</span>
       <i>G</i><span>從魚箱拿一條最便宜的魚到手上,丟出去可以引開警犬</span>
+      <i>Tab</i><span>打開背包,看魚箱和身上值錢的東西</span>
       <i>Esc</i><span>暫停並放開滑鼠</span>
     </div>
   </div>
+  <button class="go" id="tutAgain">下一局重看新手教學</button>
   <button class="go" id="hBack">返回主畫面</button>
 </div>
 
@@ -516,8 +524,6 @@ var SFX=(function(){
     tone(b,{f:(w||95)*r,f2:45,t:.09,v:.32*v});
   };
   api.jump=function(){hiss(bus(),{f:500,f2:1300,t:.14,v:.1})};
-  api.thud=function(pos){var b=bus(pos,32);
-    tone(b,{f:120,f2:38,t:.28,v:.6});hiss(b,{f:700,f2:150,t:.2,v:.4,w:'lowpass'})};
   api.slip=function(pos){var b=bus(pos,32);
     tone(b,{f:420,f2:1300,t:.16,v:.16});tone(b,{f:1250,f2:190,t:.32,v:.2,at:.15});
     tone(b,{f:120,f2:38,t:.28,v:.6,at:.5});hiss(b,{f:700,f2:150,t:.2,v:.4,at:.5,w:'lowpass'})};
@@ -656,7 +662,7 @@ var SFX=(function(){
    RENDERER / SCENE
    ========================================================= */
 var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));   // 高解析螢幕最多 1.5 倍，省顯示卡
 $('stage').appendChild(renderer.domElement);
 
 var SKY=0x9fd4ef;
@@ -831,9 +837,8 @@ var PROPS={
   helipad:{n:'停機坪',d:'直升機撤離',r:4},
   spawn:{n:'玩家進場',d:'玩家出發的位置',r:1.6}
 };
-var DIMN={w:'長',h:'高',d:'寬'};
 var DEF={building:{w:6,h:4,d:5,c:0xe2ddd0},fence:{w:10},place:{t:'地名',sub:''},dam:{w:23},bridge:{w:8},dock:{w:8,d:2.5},zone:{w:20,d:14},parking:{w:14,d:10}};
-var MAX_PROP=3000,ALLMAT=[];
+var ALLMAT=[];
 var LM={};function L(c){if(!LM[c]){LM[c]=new THREE.MeshLambertMaterial({color:c});ALLMAT.push(LM[c])}return LM[c]}
 var GC={};
 function boxG(w,h,d){var k='b'+[w,h,d];return GC[k]||(GC[k]=new THREE.BoxGeometry(w,h,d))}
@@ -1207,7 +1212,6 @@ function makeReservoirWorld(scene){
   }
   var nfMat=new THREE.MeshPhongMaterial({map:noFishTex(),flatShading:true});
   var postMat=M(0x7a6a58);
-  var nfGeo=new THREE.BoxGeometry(1.15,1.15,.08);
   var postGeo=new THREE.CylinderGeometry(.07,.07,1.5,6);
   WATERS.forEach(function(w,wi){
     var n=wi===2?5:4;
@@ -1524,7 +1528,7 @@ function makeMapWorld(scene,L){
   var water=new THREE.Mesh(wg,new THREE.MeshPhongMaterial({color:0x2f87a6,alphaMap:wTex,transparent:true,opacity:.9,
     shininess:55,specular:0x9ed6ef,depthWrite:false,flatShading:true}));
   water.rotation.x=-Math.PI/2;water.position.y=.08;water.renderOrder=1;scene.add(water);
-  var wbase=Float32Array.from(wg.attributes.position.array);
+  AMB.wave(water.material);
   api.texs.push(wTex);api.geos.push(wg);
 
   // ---- 格子 ----
@@ -1546,7 +1550,7 @@ function makeMapWorld(scene,L){
   GRID={n:N,cell:cell,h:h,sw:signedField(wet,N,cell),sk:signedField(walk,N,cell),tag:{n:'水邊'}};
 
   // ---- 植物：每個造型一個 InstancedMesh ----
-  if(!PLANT_MAT)PLANT_MAT=new THREE.MeshLambertMaterial({vertexColors:true});
+  if(!PLANT_MAT){PLANT_MAT=new THREE.MeshLambertMaterial({vertexColors:true});AMB.sway(PLANT_MAT)}
   var by={},m4=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
   var TC={pine:0,fir:2,oak:1,maple:3};
   L.objs.forEach(function(o){
@@ -1651,14 +1655,7 @@ function makeMapWorld(scene,L){
   }
   api.core=core;
 
-  api.updateWater=function(T){
-    var pa=wg.attributes.position;
-    for(var j=0;j<pa.count;j++){
-      var x=wbase[j*3],y=wbase[j*3+1];
-      pa.setZ(j,Math.sin(x*.42+T*1.1)*.055+Math.cos(y*.36+T*1.45)*.055);
-    }
-    pa.needsUpdate=true;
-  };
+  api.updateWater=function(){};      // 起伏在 AMB.wave 的著色器裡
   api.inLake=function(x,z,pad){return !!inWater(x,z,pad)};
   api.freeSpot=function(minR,maxR){
     for(var i=0;i<160;i++){
@@ -1833,6 +1830,82 @@ function genZones(){
   return out;
 }
 
+/* =========================================================
+   環境小動態（見 .claude/skills/ambient-motion）：植物隨風擺、水面漣漪
+   只改外觀，不碰碰撞和 AI；AMB.set(false) 可整批關掉
+   ========================================================= */
+var AMB=(function(){
+  var U={t:{value:0},wind:{value:1}},on=true,gust=0,fishT=3;
+  // 植物：GPU 頂點擺動。慢的整株搖（越高擺越多、根部不動）＋快的葉子抖
+  function sway(mat){
+    mat.onBeforeCompile=function(sh){
+      sh.uniforms.uTime=U.t;sh.uniforms.uWind=U.wind;
+      sh.vertexShader='uniform float uTime;uniform float uWind;\n'+sh.vertexShader.replace('#include <begin_vertex>',[
+        '#include <begin_vertex>',
+        'vec4 wp=vec4(transformed,1.0);',
+        '#ifdef USE_INSTANCING',
+        'wp=instanceMatrix*wp;',
+        '#endif',
+        'float h=max(transformed.y,0.0);',
+        'float ph=wp.x*.35+wp.z*.27;',
+        'float sway=sin(uTime*1.3+ph)*.007*h*h+sin(uTime*4.7+ph*3.1+transformed.x*2.0)*.05*min(h,1.0);',
+        'sway*=uWind;',
+        'transformed.x+=sway;transformed.z+=sway*.55;'].join('\n'));
+    };
+    mat.needsUpdate=true;
+  }
+  // 水面：在顯示卡上起伏（平面還沒轉成水平，所以本地的 z 是上下）。flatShading 會自己從起伏算出面的明暗
+  function wave(mat){
+    mat.onBeforeCompile=function(sh){
+      sh.uniforms.uTime=U.t;
+      sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\ntransformed.z+=sin(position.x*.42+uTime*1.1)*.055+cos(position.y*.36+uTime*1.45)*.055;');
+    };
+    mat.needsUpdate=true;
+  }
+  // 漣漪：固定 14 個圈圈輪流用，不在遊戲中途 new 東西
+  var RIP=[],N=14,k=0,rg=new THREE.RingGeometry(.74,1,36);
+  for(var i=0;i<N;i++){
+    var r=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xe8f6ff,transparent:true,opacity:0,depthWrite:false}));
+    r.rotation.x=-Math.PI/2;r.visible=false;r.renderOrder=2;r.userData={t:1,s:1,d:0};scene.add(r);RIP.push(r);
+  }
+  function ripple(x,z,size,delay){
+    if(!on)return;
+    var r=RIP[k++%N];r.position.set(x,.2,z);r.userData.t=0;r.userData.s=size||1;r.userData.d=delay||0;
+    r.visible=false;r.scale.set(.01,.01,1);
+  }
+  function splash(p,v){                         // 東西落水：兩圈一大一小
+    if(!p||!World.inLake||!World.inLake(p.x,p.z,0))return;
+    v=v||1;ripple(p.x,p.z,.7+v*.9);ripple(p.x,p.z,.45+v*.5,.22);
+  }
+  function step(dt){
+    U.t.value+=dt;
+    if(!on){U.wind.value=0;return}
+    gust-=dt;if(gust<-6)gust=4+Math.random()*5;   // 偶爾一陣風
+    var target=gust>0?1.7:1;U.wind.value+=(target-U.wind.value)*Math.min(1,dt*.8);
+    RIP.forEach(function(r){
+      var u=r.userData;if(u.t>=1)return;
+      if(u.d>0){u.d-=dt;return}
+      u.t+=dt*.75;if(u.t>=1){r.visible=false;return}
+      r.visible=true;var s=(.12+u.t*1.25)*u.s;r.scale.set(s,s,1);r.material.opacity=(1-u.t)*(1-u.t)*.9;
+    });
+    // 魚在水面冒泡：玩家附近的水偶爾出現小漣漪
+    if(typeof player!=='undefined'&&started){
+      fishT-=dt;
+      if(fishT<=0){
+        fishT=1.2+Math.random()*2.5;
+        for(var n=0;n<6;n++){
+          var a=Math.random()*6.283,d=4+Math.random()*16,x=player.pos.x+Math.cos(a)*d,z=player.pos.z+Math.sin(a)*d;
+          if(World.inLake(x,z,-1.2)){ripple(x,z,.35+Math.random()*.3);break}
+        }
+      }
+    }
+  }
+  return{sway:sway,wave:wave,ripple:ripple,splash:splash,step:step,set:function(v){on=!!v;if(!on)RIP.forEach(function(r){r.visible=false;r.userData.t=1})}};
+})();
+// 原本就有水花聲的地方（拋竿、落水、AI 釣客收線…）順便畫漣漪，不用每個地方改
+(function(){var f=SFX.splash;SFX.splash=function(p,v){AMB.splash(p,v);return f.apply(this,arguments)}})();
+
 var WORLD_ROOT=new THREE.Group();scene.add(WORLD_ROOT);
 var World=makeReservoirWorld(WORLD_ROOT);
 
@@ -1927,8 +2000,8 @@ function makeDoll(pal){
 
   // ---- 彈簧 ----
   function sp(){return{x:0,v:0}}
-  function step(s,t,k,c,dt){s.v+=(-k*(s.x-t)-c*s.v)*dt;s.x+=s.v*dt}
-  var sq=sp(),hy=sp(),hr=sp(),ahs=sp(),sL=sp(),sR=sp(),pop=sp();
+  var step=springStep;
+  var hy=sp(),hr=sp(),ahs=sp(),sL=sp(),sR=sp(),pop=sp();
   var ph=0,hPrev=0,hp=0,axv=-.85,lnv=0,lw=0,lxv=-1,Q=CONFIG.rag.qBounce;
   function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 
@@ -4069,12 +4142,14 @@ function doEvacuate(){
   var v=runValue(),lines=runLines();
   unlockLootRods(lines);
   saveExplored();
+  TUT.done();
   SAVE.money+=v;SAVE.runs++;SAVE.escapes++;
   if(v>SAVE.best)SAVE.best=v;
   saveGame();
   showSettle(true,lines,v);
 }
 function doBusted(){
+  TUT.stop();
   var lines=runLines(),v=runValue();
   saveExplored();
   SAVE.runs++;SAVE.busted++;saveGame();
@@ -4235,7 +4310,7 @@ function startReel(){
   FS.fish={sp:sp,w:sp.w[0]+Math.random()*(sp.w[1]-sp.w[0])};
   FS.hook.copy(bobber.position);
   FS.ten=.08;FS.prog=.08;FS.ph=Math.random()*6.28;FS.t=0;FS.st='reel';SFX.hook();
-  toast(isTouch?'上鉤了！按住「釣」收線，牠用力時要放開':'上鉤了！按住左鍵（或 F）收線，牠用力時要放開');
+  toast(isTouch?'上鉤了！按住「釣」收線，牠用力時要放開':'上鉤了！按住左鍵收線，牠用力時要放開');
 }
 function addFish(sp,w,val){
   if(fishBox.length<boxCap()){fishBox.push({name:sp.n,w:w,v:val});drawBar();return true}
@@ -4252,7 +4327,7 @@ function landFish(){
   var rel=(w-sp.w[0])/Math.max(.001,sp.w[1]-sp.w[0]);
   var val=Math.round(sp.v*(.7+rel*.6));
   addSound(bobber.position.x,.08,bobber.position.z,6,0xffffff,true);
-  var firstFish=dexFish(sp,w);
+  var firstFish=dexFish(sp,w);TUT.fish();
   SFX.catchFish(firstFish);
   if(addFish(sp,w,val))toast('釣到 '+sp.n+' '+w.toFixed(1)+' 公斤，值 '+val+' 元'+(firstFish?'（圖鑑新增）':''));
   else toast('釣到 '+sp.n+'，但背包滿了只好放生');
@@ -4354,15 +4429,15 @@ function updateFishHud(){
   el.classList.add('on');el.innerHTML='';
   if(FS.st==='charge'){
     bar(el,'力道',FS.pw,'var(--acc)');
-    var t=document.createElement('div');t.className='sub';t.textContent='放開左鍵（或 F）拋竿，越遠的水域魚越稀有';el.appendChild(t);
+    var t=document.createElement('div');t.className='sub';t.textContent='放開左鍵拋竿，越遠的水域魚越稀有';el.appendChild(t);
   }else if(FS.st==='cast'){
     var c=document.createElement('div');c.textContent='拋竿中⋯';el.appendChild(c);
   }else if(FS.st==='wait'){
     var w=document.createElement('div');w.textContent='等魚上鉤⋯';el.appendChild(w);
     var w2=document.createElement('div');w2.className='sub';
-    w2.textContent=isTouch?'按「釣」收竿':'右鍵輕拉魚竿，魚會更快上鉤；左鍵（或 F）收竿';el.appendChild(w2);
+    w2.textContent=isTouch?'按「釣」收竿':'右鍵輕拉魚竿，魚會更快上鉤；左鍵收竿';el.appendChild(w2);
   }else if(FS.st==='bite'){
-    var b=document.createElement('div');b.className='big';b.textContent=isTouch?'有魚！按「釣」提竿':'有魚！按左鍵（或 F）提竿';el.appendChild(b);
+    var b=document.createElement('div');b.className='big';b.textContent=isTouch?'有魚！按「釣」提竿':'有魚！按左鍵提竿';el.appendChild(b);
   }else if(FS.st==='reel'){
     bar(el,'張力',FS.ten,FS.ten>.75?'var(--warn)':'var(--acc)');
     bar(el,'收線',FS.prog,'var(--good)');
@@ -4419,7 +4494,6 @@ window.addEventListener('keydown',function(e){
   if(k.indexOf('arrow')===0)e.preventDefault();
   if(k==='e'&&!e.repeat&&!inEscZone())tryPickup();
   if(k==='v'&&!e.repeat)setView(!thirdPerson);
-  if(k==='k'&&!e.repeat)knockDown();
   if(k==='l'&&!e.repeat)setLight(!lightOn);
   if(k==='g'&&!e.repeat&&doll.mode!=='rag')takeFish();
 });
@@ -4483,7 +4557,7 @@ $('pGo').addEventListener('click',resumeGame);
 cv.addEventListener('contextmenu',function(e){e.preventDefault()});
 cv.addEventListener('mousedown',function(e){
   if(!started||isTouch||menuPaused)return;
-  // 手上拿釣竿：左鍵＝釣魚（同 F），右鍵＝輕拉魚竿
+  // 手上拿釣竿：左鍵＝釣魚，右鍵＝輕拉魚竿
   if(holdingRod()&&(locked||lockBlocked)){
     if(e.button===2){e.preventDefault();rodTwitch();return}
     if(e.button===0){mouseF=true;fPress()}
@@ -4605,10 +4679,6 @@ function fall(msg,mul,ms){
   $('vig').classList.add('on');
   toast(msg);
   if(ms>0)setTimeout(standUp,ms);   // ms 為 0 代表由呼叫端自己決定何時起身
-}
-function knockDown(){
-  if(doll.mode==='rag'){doll.kick();return}
-  fall('被擊倒了！點畫面再踢一下，或等三秒站起來',1,3000);
 }
 function standUp(){
   if(doll.mode!=='rag')return;
@@ -4754,7 +4824,6 @@ function sensRows(el){
   r2.appendChild(mk('span',null,'上下反轉'));r2.appendChild(c);
   r2.appendChild(mk('em',null,'滑鼠往前推＝往下看'));el.appendChild(r2);
 }
-function toggleMute(){SAVE.mute=!SAVE.mute;saveGame();SFX.applyVolume();toast(SAVE.mute?'靜音':'聲音開啟')}
 var dexTab='fish';
 function renderMenu(view){
   refreshLook();     // 買了裝備、換了魚竿，主畫面的小人馬上換上
@@ -4786,7 +4855,7 @@ function renderMenu(view){
   else if(view==='credits'){
     menuHead(body,'製作名單');
     var cr=mk('div','credit');
-    [['遊戲企劃・關卡設計・概念美術','製作人'],
+    [['製作人・遊戲企劃・關卡設計・概念美術','夕陽'],
      ['程式・3D 模型・音效合成','Claude（Anthropic）'],
      ['3D 引擎','three.js r128（MIT 授權），已內嵌在檔案裡'],
      ['地圖','用自製的地形編輯器繪製'],
@@ -5437,6 +5506,7 @@ var MENU3D=(function(){
 })();
 
 function showMenu(){
+  TUT.stop();
   started=false;paused=true;menuPaused=false;
   if(locked&&document.exitPointerLock)document.exitPointerLock();
   fishEnd('');setLight(false,true);
@@ -5444,11 +5514,47 @@ function showMenu(){
   $('menu').classList.add('on');
   renderMenu('main');
 }
+/* 新手引導：第一次出擊時在右邊一步步提示，跟著玩家實際的動作往下走。SAVE.tut=1 代表看過了 */
+var TUT=(function(){
+  var st=-1,t=0,el=null;
+  var T=function(k,m){return isTouch?m:k};
+  var STEPS=[
+    ['1／6 移動',function(){return T('用 WASD 走路、滑鼠看四周（Shift 跑、C 蹲）。先走到水邊吧！','用左下搖桿走路、右邊滑動看四周。先走到水邊吧！')}],
+    ['2／6 拋竿',function(){return T('拿著釣竿（物品欄第 1 格），按住左鍵蓄力，放開就拋出去。拋得越遠，魚越稀有。','按住「釣」蓄力，放開就拋出去。拋得越遠，魚越稀有。')}],
+    ['3／6 等魚',function(){return T('等浮標往下沉。等太久可以按右鍵輕拉魚竿逗魚。','等浮標往下沉，魚上鉤會提示你。')}],
+    ['4／6 收線',function(){return T('有魚！按住左鍵收線；張力條變紅時要放開，讓魚游一下再收。','有魚！按住「釣」收線；張力條變紅時要放開。')}],
+    ['5／6 小心管理員',function(){return '釣到了！倒數結束後管理員會出來巡邏。被看到就蹲下（C）、躲到蘆葦或樹後面。'}],
+    ['6／6 撤離',function(){return T('帶著魚走到撤離點（車子旁邊），按住 E 撤離，錢才算數。被抓到身上的東西會被沒收！','帶著魚走到撤離點（車子旁邊），按住「撤」撤離，錢才算數。')}]
+  ];
+  function show(i){
+    st=i;t=0;el=el||$('tut');
+    if(i<0||i>=STEPS.length){el.classList.remove('on');return}
+    el.querySelector('b').textContent=STEPS[i][0];el.querySelector('span').textContent=STEPS[i][1]();el.classList.add('on');
+  }
+  function finish(){if(st<0)return;show(-1);SAVE.tut=1;saveGame()}
+  $('tutSkip').addEventListener('click',finish);
+  $('tutAgain').addEventListener('click',function(){SAVE.tut=0;saveGame();toast('下一局會重看新手教學')});
+  return{
+    start:function(){if(SAVE.tut)show(-1);else show(0)},
+    stop:function(){show(-1)},
+    done:finish,
+    fish:function(){if(st>=1&&st<=4)show(4)},
+    step:function(dt){
+      if(st<0)return;t+=dt;
+      if(st===0&&shoreDist(player.pos.x,player.pos.z)<4)show(1);
+      else if(st===1&&FS.st==='wait')show(2);
+      else if(st===2&&(FS.st==='bite'||FS.st==='reel'))show(3);
+      else if((st===2||st===3)&&FS.st==='idle')show(1);     // 沒落進水裡或收竿了：重拋
+      else if(st===4&&t>8)show(5);
+    }
+  };
+})();
 function startRun(levelId){
   if(!setLevel(levelId)){setTimeout(function(){startRun(levelId)},250);return}   // 地圖圖片還在解碼
   $('menu').classList.remove('on');
   started=true;
   newRun();
+  TUT.start();
   drawBar();
   if(isTouch){$('touch').classList.add('on');$('keys').style.display='none'}
   else{tryLock();updateLookHint()}
@@ -5483,7 +5589,7 @@ function update(dt){
   });
   exTimer-=dt;
   if(exTimer<=0){exTimer=.4;markExplored(player.pos.x,player.pos.z,11)}
-  World.updateWater(T);
+  World.updateWater(T);AMB.step(dt);TUT.step(dt);
   stepProjectiles(dt);
   stepWorldFx(dt);
 
