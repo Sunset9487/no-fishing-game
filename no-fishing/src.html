@@ -5402,7 +5402,8 @@ var MENU3D=(function(){
     }else if(ev.ph==='e_drag'){
       ev.k=follow(guard,ev.path,ev.k,1.4,dt);
       dragFeet(kidA);kd.ragUpdate(dt);
-      if(ev.k>=ev.path.length){guard.outer.visible=false;kid.visible=false;ev={ph:'e_end',t:0};if(onEnding)onEnding()}
+      if(ev.t>1.5&&!ev.ui){ev.ui=1;if(onEnding)onEnding()}   // 拖走一下下就跳結局畫面，後面繼續拖
+      if(ev.k>=ev.path.length){guard.outer.visible=false;kid.visible=false;ev={ph:'e_end',t:0}}
     }else if(ev.ph==='e_end'){                    // 等玩家看完結局畫面
     }else if(ev.ph==='back'){                     // 主角若無其事地走回來
       if(ev.k<IN.length)ev.k=follow(kidA,IN,ev.k,2.6,dt);
